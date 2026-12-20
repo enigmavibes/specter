@@ -2,6 +2,17 @@
 
 All notable changes are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-20
+
+### Added
+- **`git`** module — detect an exposed `.git/` directory and report what it leaks (HEAD, config remote, index, logs).
+- **`robots`** module — read `robots.txt` and `sitemap.xml` to surface hidden paths and URLs (passive).
+- **`user`** now checks ~30 platforms (added Steam, SoundCloud, Last.fm, Chess.com, LeetCode, Kaggle, Docker Hub, Behance, Linktree, Buy Me a Coffee, Telegram, TryHackMe, Bluesky).
+- Improved **`cors`** module (community contribution by @Phantom6Paradise7): now also audits risky HTTP methods (PUT/DELETE/TRACE), the `null` origin and the OPTIONS preflight.
+
+### Changed
+- 24 native modules in total.
+
 ## [0.2.0] - 2026-12-20
 
 ### Added
@@ -28,5 +39,6 @@ All notable changes are documented here, following [Keep a Changelog](https://ke
 - JSON and self-contained HTML reports via `--json` / `-o`.
 - Concurrency pool with optional requests-per-second rate limiting. Zero dependencies.
 
+[0.3.0]: https://github.com/enigmavibes/specter/releases/tag/v0.3.0
 [0.2.0]: https://github.com/enigmavibes/specter/releases/tag/v0.2.0
 [0.1.0]: https://github.com/enigmavibes/specter/releases/tag/v0.1.0

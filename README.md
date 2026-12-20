@@ -55,7 +55,7 @@ specter (example.com,auth:1) ▸ dirs
 
 Built-ins: `use`/`unuse` (default target), `set`/`unset` (default flags like `rate`), `authorize`, `scope`, `doctor`, `status`, `commands`, `help`, `exit`. Tab-completion and command history included.
 
-## 21 modules
+## 24 modules
 
 | | Command | What it does |
 |---|---|---|
@@ -65,10 +65,11 @@ Built-ins: `use`/`unuse` (default target), `set`/`unset` (default flags like `ra
 | 🔏 | `certs <domain>` | Subdomains from Certificate Transparency (crt.sh) |
 | 🖐️ | `fingerprint <url>` | Status, title, headers and detected tech stack |
 | 📧 | `emails <url>` | Harvest e-mails from a page (incl. obfuscated) |
-| 👤 | `user <name>` | Find a username across 16 public platforms |
+| 👤 | `user <name>` | Find a username across ~30 public platforms |
 | 🕰️ | `wayback <domain>` | Historical URLs from the Wayback Machine |
 | 🛰️ | `shodan <ip\|domain>` | Open ports, CVEs &amp; hostnames via Shodan InternetDB (no key) |
 | 🔎 | `dorks <domain>` | Generate Google/Bing OSINT dork URLs (offline) |
+| 🤖 | `robots <url>` | Read robots.txt &amp; sitemap.xml for hidden paths |
 | 🔌 | `ports <host>` | TCP connect scan (top ports or a custom range) |
 | 🧭 | `subs <domain>` | Brute-force subdomains via DNS |
 | 📂 | `dirs <url>` | Content discovery with soft-404 filtering |
@@ -80,6 +81,7 @@ Built-ins: `use`/`unuse` (default target), `set`/`unset` (default flags like `ra
 | 🧯 | `waf <url>` | Detect a WAF / CDN in front of a site |
 | 👻 | `takeover <host>` | Dangling-CNAME / subdomain-takeover check |
 | 🔑 | `secrets <url>` | Scan a page &amp; its JS for exposed keys/tokens |
+| 📁 | `git <url>` | Detect an exposed .git directory |
 | 🗝️ | `brute <url>` | Credential testing on a login form or HTTP Basic |
 
 ## External tools

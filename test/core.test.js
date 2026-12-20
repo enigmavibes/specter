@@ -93,3 +93,22 @@ test('every module and meta has the required shape', async () => {
   }
   assert.ok(META.osint.submodules.every((s) => MODULES[s]), 'osint submodules exist');
 });
+
+test('git module detects an exposed .git over a local server', async () => {
+  const http = await import('node:http');
+  const git = (await import('../src/modules/git.js')).default;
+  const server = http.createServer((req, res) => {
+    if (req.url === '/.git/HEAD') { res.writeHead(200); res.end('ref: refs/heads/main\n'); }
+    else if (req.url === '/.git/config') { res.writeHead(200); res.end('[core]\n[remote "origin"]\n\turl = git@github.com:acme/secret.git\n'); }
+    else res.writeHead(404), res.end('x');
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const quiet = new Proxy({}, { get: () => () => {} });
+  const col = new Proxy({}, { get: () => (s) => String(s) });
+  try {
+    const { port } = server.address();
+    const r = await git.run({ target: `http://127.0.0.1:${port}`, opts: { timeout: 2000 }, log: quiet, c: col });
+    assert.equal(r.sections[0].severity, 'high');
+    assert.ok(r.sections[0].rows.some((x) => /secret\.git/.test(x.note)));
+  } finally { server.close(); }
+});
