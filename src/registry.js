@@ -18,6 +18,8 @@ import gravatar from './modules/gravatar.js';
 import github from './modules/github.js';
 import favicon from './modules/favicon.js';
 import asn from './modules/asn.js';
+import typo from './modules/typo.js';
+import ai from './modules/ai.js';
 import ports from './modules/ports.js';
 import subs from './modules/subs.js';
 import dirs from './modules/dirs.js';
@@ -39,18 +41,19 @@ import brute from './modules/brute.js';
 
 export const MODULES = {
   dns, whois, certs, fingerprint, emails, user, wayback, shodan, dorks, robots, ip, cve, bucket,
-  links, phone, reverseip, gravatar, github, favicon, asn,
+  links, phone, reverseip, gravatar, github, favicon, asn, typo,
   ports, subs, dirs, spider, vhost, surface,
   headers, tls, cors, cookies, waf, takeover, secrets, git,
-  email, decode, pwned, brute,
+  email, decode, pwned, brute, ai,
 };
 
 export const GROUPS = [
-  ['OSINT & intel', ['dns', 'whois', 'certs', 'fingerprint', 'emails', 'user', 'github', 'links', 'wayback', 'shodan', 'dorks', 'robots', 'ip', 'reverseip', 'asn', 'cve', 'bucket', 'gravatar', 'phone', 'favicon']],
+  ['OSINT & intel', ['dns', 'whois', 'certs', 'fingerprint', 'emails', 'user', 'github', 'links', 'wayback', 'shodan', 'dorks', 'robots', 'ip', 'reverseip', 'asn', 'cve', 'bucket', 'gravatar', 'phone', 'favicon', 'typo']],
   ['Recon (active)', ['surface', 'ports', 'subs', 'dirs', 'spider', 'vhost']],
   ['Web security', ['headers', 'tls', 'cors', 'cookies', 'waf', 'takeover', 'secrets', 'git']],
   ['Email security', ['email']],
   ['Crypto & credentials', ['decode', 'pwned', 'brute']],
+  ['AI (optional, local)', ['ai']],
 ];
 
 // Meta commands: passive sweeps that aggregate many modules into one report.

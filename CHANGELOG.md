@@ -2,6 +2,17 @@
 
 All notable changes are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.0.0] - 2026-12-20
+
+### Added
+- **Localized command palette** — the interactive shell shows matching commands with one-line descriptions, in French or English (auto-detected; `lang fr|en` to switch).
+- **Optional local AI (`ai`)** — summarize/explain a target's saved findings with a self-hosted model via **Ollama** (`SPECTER_AI_URL`/`--model`); nothing is sent to any third party. Also available in the shell as `ai [question]`. Scoped to authorized-recon summarization only.
+- **`typo <domain>`** — typosquatting: generates look-alike domains and reports the registered ones (anti-phishing / brand protection).
+- **CI gating** — `--fail-on <low|medium|high>` exits non-zero when a finding meets the threshold.
+
+### Changed
+- 40 native modules + the `recon`, `org` and `surface` sweeps. First stable **1.0** release.
+
 ## [0.9.0] - 2026-12-20
 
 ### Added
@@ -108,6 +119,7 @@ All notable changes are documented here, following [Keep a Changelog](https://ke
 - JSON and self-contained HTML reports via `--json` / `-o`.
 - Concurrency pool with optional requests-per-second rate limiting. Zero dependencies.
 
+[1.0.0]: https://github.com/enigmavibes/specter/releases/tag/v1.0.0
 [0.9.0]: https://github.com/enigmavibes/specter/releases/tag/v0.9.0
 [0.8.0]: https://github.com/enigmavibes/specter/releases/tag/v0.8.0
 [0.7.0]: https://github.com/enigmavibes/specter/releases/tag/v0.7.0

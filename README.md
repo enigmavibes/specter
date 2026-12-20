@@ -53,9 +53,9 @@ specter (example.com) ▸ authorize example.com   # scope just this session
 specter (example.com,auth:1) ▸ dirs
 ```
 
-Commands work bare or with a leading slash (`/osint example.com`), Claude-Code style. Built-ins: `use`/`unuse` (default target), `set`/`unset` (default flags), `authorize`, `report [file]` (save the last result), `scope`, `doctor`, `status`, `commands`, `help`, `exit`. Tab-completion and history included.
+Commands work bare or with a leading slash (`/osint example.com`), Claude-Code style, with a **localized command palette** (French/English, auto-detected; switch with `lang fr|en`). Built-ins: `use`/`unuse` (default target), `set`/`unset` (default flags), `authorize`, `report [file]` (save the last result), `scope`, `doctor`, `status`, `commands`, `help`, `exit`. Tab-completion and history included.
 
-## 38 modules + `recon` · `surface` · `org`
+## 40 modules + `recon` · `surface` · `org`
 
 | | Command | What it does |
 |---|---|---|
@@ -94,6 +94,8 @@ Commands work bare or with a leading slash (`/osint example.com`), Claude-Code s
 | ☎️ | `phone <+number>` | Phone number country, format &amp; type (offline) + verify links |
 | 🔁 | `reverseip <ip\|domain>` | Other domains sharing the same IP |
 | 🪞 | `gravatar <email>` | Public Gravatar profile &amp; linked accounts for an email |
+| 🪤 | `typo <domain>` | Typosquatting — registered look-alike domains (anti-phishing) |
+| 🤖 | `ai <target>` | Summarize a target's saved findings with a **local** AI (Ollama) |
 | 🐙 | `github <user\|org>` | Public GitHub profile, orgs &amp; top repositories |
 | 🎯 | `favicon <url>` | Shodan favicon hash to pivot to other hosts |
 | 🛰️ | `asn <AS\|ip\|domain>` | ASN owner &amp; announced IP prefixes (attack surface) |
@@ -157,6 +159,7 @@ specter recon target.com -o report.html   # full investigation → one HTML repo
 specter surface target.com -o surface.html # attack-surface map
 specter dirs https://target.com -o out.md  # Markdown report
 specter headers https://site.com -o out.sarif # SARIF for CI / code-scanning
+specter headers https://site.com --fail-on high  # exit non-zero for CI gating
 specter headers https://site.com --json    # JSON to stdout, for piping
 ```
 
