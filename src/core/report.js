@@ -120,3 +120,31 @@ export function renderMdReport(r) {
   return out.join('\n');
 }
 const mdEsc = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
+
+// SARIF 2.1.0 export (for CI / code-scanning dashboards). Findings with a
+// severity become results; high→error, medium→warning, low→note.
+export function renderSarifReport(r) {
+  const level = { high: 'error', medium: 'warning', low: 'note' };
+  const results = [], rulesMap = {};
+  for (const s of r.sections || []) {
+    if (!s.severity) continue;
+    const ruleId = 'specter/' + String(s.title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+    rulesMap[ruleId] = { id: ruleId, name: s.title, shortDescription: { text: s.title } };
+    results.push({
+      ruleId,
+      level: level[s.severity] || 'note',
+      message: { text: `${s.title}${s.summary ? ' — ' + s.summary : ''}` },
+      locations: [{ physicalLocation: { artifactLocation: { uri: r.target || r.command } } }],
+      properties: { severity: s.severity },
+    });
+  }
+  return JSON.stringify({
+    $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
+    version: '2.1.0',
+    runs: [{
+      tool: { driver: { name: 'specter', version: r.version, informationUri: 'https://github.com/enigmavibes/specter', rules: Object.values(rulesMap) } },
+      results,
+      properties: { command: r.command, target: r.target, startedAt: r.startedAt },
+    }],
+  }, null, 2);
+}

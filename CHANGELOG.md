@@ -2,6 +2,15 @@
 
 All notable changes are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.8.0] - 2026-12-20
+
+### Added
+- **`surface <domain>`** — attack-surface mapping pipeline: subdomains (Certificate Transparency, optional DNS brute) → resolution → live web-host probing (status, title, server, tech), compiled into one host table/report. Scope-gated.
+- **SARIF export** (`-o report.sarif`) — findings with a severity become SARIF results (high→error, medium→warning, low→note) for CI / code-scanning dashboards.
+
+### Changed
+- 38 native modules, plus the `recon` and `surface` sweeps.
+
 ## [0.7.0] - 2026-12-20
 
 ### Added
@@ -90,6 +99,7 @@ All notable changes are documented here, following [Keep a Changelog](https://ke
 - JSON and self-contained HTML reports via `--json` / `-o`.
 - Concurrency pool with optional requests-per-second rate limiting. Zero dependencies.
 
+[0.8.0]: https://github.com/enigmavibes/specter/releases/tag/v0.8.0
 [0.7.0]: https://github.com/enigmavibes/specter/releases/tag/v0.7.0
 [0.6.0]: https://github.com/enigmavibes/specter/releases/tag/v0.6.0
 [0.5.0]: https://github.com/enigmavibes/specter/releases/tag/v0.5.0

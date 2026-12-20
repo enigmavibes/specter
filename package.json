@@ -1,6 +1,6 @@
 {
   "name": "@enigmavibes/specter",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "A cross-platform CLI toolkit for authorized pentesting, OSINT and defensive security. Recon, content & subdomain discovery, credential testing, security audits. Zero dependencies, scope-gated by design.",
   "type": "module",
   "bin": {
@@ -61,7 +61,10 @@
     "asn-lookup",
     "favicon-hash",
     "github-recon",
-    "markdown-report"
+    "markdown-report",
+    "attack-surface",
+    "sarif",
+    "asm"
   ],
   "author": {
     "name": "enigma",

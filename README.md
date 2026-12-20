@@ -55,7 +55,7 @@ specter (example.com,auth:1) ▸ dirs
 
 Commands work bare or with a leading slash (`/osint example.com`), Claude-Code style. Built-ins: `use`/`unuse` (default target), `set`/`unset` (default flags), `authorize`, `report [file]` (save the last result), `scope`, `doctor`, `status`, `commands`, `help`, `exit`. Tab-completion and history included.
 
-## 37 modules + `recon` sweep
+## 38 modules + `recon` &amp; `surface`
 
 | | Command | What it does |
 |---|---|---|
@@ -154,7 +154,9 @@ Any command can write a report with `-o`:
 
 ```bash
 specter recon target.com -o report.html   # full investigation → one HTML report
+specter surface target.com -o surface.html # attack-surface map
 specter dirs https://target.com -o out.md  # Markdown report
+specter headers https://site.com -o out.sarif # SARIF for CI / code-scanning
 specter headers https://site.com --json    # JSON to stdout, for piping
 ```
 
