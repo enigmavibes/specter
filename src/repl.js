@@ -1,0 +1,126 @@
+import readline from 'node:readline';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { c, log } from './core/colors.js';
+import { banner, legal } from './core/banner.js';
+import { dispatch, pkg } from './cli.js';
+import { MODULES, META } from './registry.js';
+import { TOOLS } from './core/tools.js';
+import { hostOf, loadScope } from './core/scope.js';
+
+const HISTFILE = join(process.env.SPECTER_HOME || join(homedir(), '.specter'), 'history');
+const BUILTINS = ['help', 'exit', 'quit', 'clear', 'use', 'unuse', 'set', 'unset', 'authorize', 'status', 'banner'];
+const COMMANDS = [...Object.keys(MODULES), ...Object.keys(META), 'scope', 'doctor', 'install', ...TOOLS.map((t) => t.key), ...BUILTINS];
+
+// Minimal shell-style tokenizer (handles "quotes" and 'quotes').
+function tokenize(line) {
+  const out = []; let cur = ''; let q = null;
+  for (const ch of line.trim()) {
+    if (q) { if (ch === q) q = null; else cur += ch; }
+    else if (ch === '"' || ch === "'") q = ch;
+    else if (/\s/.test(ch)) { if (cur) { out.push(cur); cur = ''; } }
+    else cur += ch;
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+
+function prompt(session) {
+  const bits = [];
+  if (session.target) bits.push(c.cyan(session.target));
+  if (session.auth.length) bits.push(c.yellow('auth:' + session.auth.length));
+  const ctx = bits.length ? c.dim(' (') + bits.join(c.dim(',')) + c.dim(')') : '';
+  return `${c.violet('specter')}${ctx} ${c.violet('▸')} `;
+}
+
+function status(session) {
+  log.step('session');
+  log.info(`target     ${session.target ? c.cyan(session.target) : c.dim('none — use <target>')}`);
+  log.info(`flags      ${Object.keys(session.flags).length ? JSON.stringify(session.flags) : c.dim('defaults')}`);
+  log.info(`authorized ${session.auth.length ? c.yellow(session.auth.join(', ')) : c.dim('lab/scope only')}`);
+  const scope = loadScope().entries;
+  log.info(`scope file ${scope.length ? c.green(scope.join(', ')) : c.dim('empty')}`);
+}
+
+function replHelp() {
+  log.step('interactive shell');
+  log.plain(`  Run any command as on the CLI, e.g. ${c.cyan('osint example.com')} or ${c.cyan('nmap -sV host')}.`);
+  log.plain('');
+  log.plain(`  ${c.bold('Shell built-ins')}`);
+  const rows = [
+    ['use <target>', 'set a default target for following commands'],
+    ['unuse', 'clear the default target'],
+    ['set <key> <val>', 'set a default flag (rate, concurrency, timeout)'],
+    ['unset <key>', 'remove a default flag'],
+    ['authorize <host>', 'authorize an out-of-scope target for this session'],
+    ['scope ...', 'manage the persistent scope file'],
+    ['doctor', 'check installed external tools'],
+    ['status', 'show session state'],
+    ['clear', 'clear the screen'],
+    ['help', 'this help  ·  commands: list all commands'],
+    ['exit / quit', 'leave the shell  (Ctrl-D)'],
+  ];
+  for (const [k, v] of rows) log.plain(`    ${c.cyan(k.padEnd(18))} ${c.dim(v)}`);
+}
+
+export function startRepl() {
+  const session = { interactive: true, target: null, flags: {}, auth: [], authorized: false };
+  console.log(banner(pkg.version));
+  console.log(legal());
+  console.log(`  ${c.dim('Interactive shell. Type')} ${c.cyan('help')} ${c.dim('for built-ins,')} ${c.cyan('commands')} ${c.dim('to list modules,')} ${c.cyan('exit')} ${c.dim('to quit.')}\n`);
+
+  let history = [];
+  try { history = readFileSync(HISTFILE, 'utf8').split('\n').filter(Boolean).reverse().slice(0, 500); } catch { /* none */ }
+
+  const rl = readline.createInterface({
+    input: process.stdin, output: process.stdout, history, historySize: 500,
+    completer: (line) => {
+      const parts = line.split(/\s+/);
+      if (parts.length <= 1) { const hits = COMMANDS.filter((c) => c.startsWith(line)); return [hits.length ? hits : COMMANDS, line]; }
+      return [[], line];
+    },
+  });
+  rl.setPrompt(prompt(session));
+  rl.prompt();
+
+  rl.on('line', async (line) => {
+    const argv = tokenize(line);
+    if (!argv.length) { rl.prompt(); return; }
+    appendHistory(line);
+    const [cmd, ...args] = argv;
+    try {
+      if (cmd === 'exit' || cmd === 'quit') { rl.close(); return; }
+      else if (cmd === 'clear') { console.clear(); }
+      else if (cmd === 'help') replHelp();
+      else if (cmd === 'commands') log.plain('  ' + COMMANDS.join('  '));
+      else if (cmd === 'status') status(session);
+      else if (cmd === 'banner') console.log(banner(pkg.version));
+      else if (cmd === 'use') { session.target = args[0] || null; session.target ? log.ok(`target set to ${c.cyan(session.target)}`) : log.warn('usage: use <target>'); }
+      else if (cmd === 'unuse') { session.target = null; log.ok('target cleared'); }
+      else if (cmd === 'authorize') {
+        const h = hostOf(args[0] || '');
+        if (!h) log.warn('usage: authorize <host>');
+        else { if (!session.auth.includes(h)) session.auth.push(h); log.ok(`authorized ${c.yellow(h)} for this session`); }
+      }
+      else if (cmd === 'set') { if (args[0] && args[1] != null) { session.flags[args[0]] = args[1]; log.ok(`${args[0]} = ${args[1]}`); } else log.warn('usage: set <key> <value>'); }
+      else if (cmd === 'unset') { delete session.flags[args[0]]; log.ok(`unset ${args[0]}`); }
+      else await dispatch(argv, session);
+    } catch (e) { log.err(e.message); }
+    rl.setPrompt(prompt(session));
+    rl.prompt();
+  });
+
+  let warnedCtrlC = false;
+  rl.on('SIGINT', () => {
+    if (rl.line) { rl.write(null, { ctrl: true, name: 'u' }); warnedCtrlC = false; }
+    else if (!warnedCtrlC) { process.stdout.write(`\n  ${c.dim('type')} ${c.cyan('exit')} ${c.dim('or press Ctrl-D to quit')}\n`); warnedCtrlC = true; rl.prompt(); }
+    else rl.close();
+  });
+
+  rl.on('close', () => { console.log(`\n  ${c.dim('stay ethical ✦')}`); process.exit(0); });
+}
+
+function appendHistory(line) {
+  try { mkdirSync(join(process.env.SPECTER_HOME || join(homedir(), '.specter'), '.'), { recursive: true }); writeFileSync(HISTFILE, line + '\n', { flag: 'a' }); } catch { /* ignore */ }
+}

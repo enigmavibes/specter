@@ -2,6 +2,20 @@
 
 All notable changes are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-20
+
+### Added
+- **Interactive shell** — running `specter` with no command opens a custom REPL with a live prompt, `use`/`set`/`authorize` built-ins, tab-completion and history.
+- **External tool integration** — `doctor` lists which tools (nmap, nuclei, httpx, subfinder, ffuf, gobuster, nikto, sslscan, wafw00f, …) are installed, `install <tool>` installs one via your package manager, and each tool runs as a scope-gated passthrough (e.g. `specter nmap -sV host`).
+- **New OSINT modules**: `wayback` (archived URLs), `shodan` (InternetDB — open ports/CVEs/hostnames, no key), `dorks` (offline Google/Bing dork generator).
+- **New recon modules**: `spider` (same-origin crawler), `vhost` (virtual-host discovery).
+- **New web-security modules**: `cors` (reflected/permissive CORS), `waf` (WAF/CDN detection), `takeover` (dangling-CNAME subdomain takeover), `secrets` (exposed keys/tokens in page + JS).
+- Session-scoped authorization (`authorize` in the shell) so an approved target clears the gate for the whole session without editing the scope file.
+
+### Changed
+- `osint` sweep now also runs the security-headers audit.
+- 21 native modules and 16 external-tool integrations in total.
+
 ## [0.1.0] - 2026-12-20
 
 ### Added
@@ -14,4 +28,5 @@ All notable changes are documented here, following [Keep a Changelog](https://ke
 - JSON and self-contained HTML reports via `--json` / `-o`.
 - Concurrency pool with optional requests-per-second rate limiting. Zero dependencies.
 
+[0.2.0]: https://github.com/enigmavibes/specter/releases/tag/v0.2.0
 [0.1.0]: https://github.com/enigmavibes/specter/releases/tag/v0.1.0
