@@ -95,11 +95,12 @@ export function isInScope(host) {
  * file, or the user passed --i-am-authorized (recorded for the audit trail).
  * Otherwise throws with guidance. Passive OSINT does not call this.
  */
-export function assertAuthorized(target, { authorized = false } = {}) {
+export function assertAuthorized(target, { authorized = false, sessionAuth = [] } = {}) {
   const host = hostOf(target);
   if (!host) throw new AuthError(`could not parse a host from "${target}"`);
   if (isLabHost(host)) return { host, basis: 'lab/private host' };
   if (isInScope(host)) return { host, basis: 'in scope file' };
+  if (sessionAuth.some((e) => matchesEntry(host, e))) return { host, basis: 'authorized this session' };
   if (authorized) {
     recordAuthorization(host, 'flag');
     return { host, basis: '--i-am-authorized' };

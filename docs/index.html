@@ -92,14 +92,14 @@
       <a class="btn primary" href="https://github.com/enigmavibes/specter">★ Star on GitHub</a>
       <a class="btn" href="https://www.npmjs.com/package/@enigmavibes/specter">📦 View on npm</a>
     </div>
-    <div class="meta"><span><b>13</b> modules</span><span><b>0</b> dependencies</span><span><b>3</b> OS</span><span><b>MIT</b></span></div>
+    <div class="meta"><span><b>21</b> modules</span><span><b>0</b> dependencies</span><span><b>3</b> OS</span><span><b>MIT</b></span></div>
   </header>
 </div>
 
 <section id="features">
   <div class="wrap">
     <h2>Everything you reach for first</h2>
-    <p class="sub">Thirteen modules across offense, OSINT and defense — consistent flags, JSON &amp; HTML reports everywhere.</p>
+    <p class="sub">Twenty-one modules plus nmap/nuclei/httpx integration, across offense, OSINT and defense — consistent flags, JSON &amp; HTML reports everywhere.</p>
 
     <div class="group reveal"><h3>🛰️ OSINT — passive, works anywhere</h3><div class="grid">
       <div class="card"><div class="cmd2">osint</div><p>DNS + WHOIS + certs + fingerprint in one sweep</p></div>
@@ -108,18 +108,33 @@
       <div class="card"><div class="cmd2">certs</div><p>Subdomains from Certificate Transparency</p></div>
       <div class="card"><div class="cmd2">fingerprint</div><p>Status, title, headers, tech stack</p></div>
       <div class="card"><div class="cmd2">emails · user</div><p>Harvest e-mails · find a handle on 16 sites</p></div>
+      <div class="card"><div class="cmd2">wayback</div><p>Historical URLs from the Wayback Machine</p></div>
+      <div class="card"><div class="cmd2">shodan</div><p>Open ports, CVEs &amp; hostnames (InternetDB, no key)</p></div>
+      <div class="card"><div class="cmd2">dorks</div><p>Google/Bing OSINT dork generator (offline)</p></div>
     </div></div>
 
     <div class="group reveal"><h3>🧭 Recon — active, scope-gated</h3><div class="grid">
       <div class="card"><div class="cmd2">ports</div><p>TCP connect scan, top ports or a range</p></div>
       <div class="card"><div class="cmd2">subs</div><p>Subdomain brute-force over DNS</p></div>
       <div class="card"><div class="cmd2">dirs</div><p>Content discovery with soft-404 filtering</p></div>
+      <div class="card"><div class="cmd2">spider</div><p>Same-origin crawler, depth-limited</p></div>
+      <div class="card"><div class="cmd2">vhost</div><p>Virtual-host discovery via Host header</p></div>
     </div></div>
 
-    <div class="group reveal"><h3>🛡️ Defense &amp; 🔑 credentials</h3><div class="grid">
+    <div class="group reveal"><h3>🛡️ Web security &amp; 🔑 credentials</h3><div class="grid">
       <div class="card"><div class="cmd2">headers</div><p>Grade a site's HTTP security headers</p></div>
       <div class="card"><div class="cmd2">tls</div><p>Certificate, protocol &amp; expiry inspection</p></div>
+      <div class="card"><div class="cmd2">cors</div><p>Reflected / permissive CORS detection</p></div>
+      <div class="card"><div class="cmd2">waf</div><p>WAF / CDN detection</p></div>
+      <div class="card"><div class="cmd2">takeover</div><p>Dangling-CNAME subdomain takeover</p></div>
+      <div class="card"><div class="cmd2">secrets</div><p>Exposed keys/tokens in page &amp; JS</p></div>
       <div class="card"><div class="cmd2">brute</div><p>Login form / Basic-auth credential testing</p></div>
+    </div></div>
+
+    <div class="group reveal"><h3>🧰 Interactive shell &amp; external tools</h3><div class="grid">
+      <div class="card"><div class="cmd2">specter</div><p>Custom REPL with target, scope &amp; history</p></div>
+      <div class="card"><div class="cmd2">doctor · install</div><p>Detect &amp; install nmap, nuclei, httpx…</p></div>
+      <div class="card"><div class="cmd2">nmap · nuclei · …</div><p>Run installed tools, scope-gated</p></div>
     </div></div>
   </div>
 </section>

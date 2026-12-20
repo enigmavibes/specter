@@ -68,3 +68,28 @@ test('HTML report escapes untrusted values', () => {
   assert.ok(!html.includes('<script>bad()'));
   assert.ok(html.includes('&lt;script&gt;'));
 });
+
+test('session authorization lets an active target through', async () => {
+  const { assertAuthorized, AuthError } = await import('../src/core/scope.js');
+  assert.throws(() => assertAuthorized('acme-target.com', {}), AuthError);
+  const r = assertAuthorized('acme-target.com', { sessionAuth: ['acme-target.com'] });
+  assert.equal(r.host, 'acme-target.com');
+  assert.equal(r.basis, 'authorized this session');
+});
+
+test('tools registry is well-formed', async () => {
+  const { TOOLS, TOOL_BY_KEY } = await import('../src/core/tools.js');
+  assert.ok(TOOLS.length >= 12);
+  for (const t of TOOLS) { assert.ok(t.bin && t.cat && t.desc, `${t.key} fields`); assert.ok(Object.keys(t.install).length, `${t.key} install`); }
+  assert.equal(TOOL_BY_KEY.nmap.bin, 'nmap');
+});
+
+test('every module and meta has the required shape', async () => {
+  const { MODULES, META } = await import('../src/registry.js');
+  for (const [k, m] of Object.entries(MODULES)) {
+    assert.equal(typeof m.run, 'function', `${k}.run`);
+    assert.equal(typeof m.summary, 'string', `${k}.summary`);
+    assert.equal(typeof m.intrusive, 'boolean', `${k}.intrusive`);
+  }
+  assert.ok(META.osint.submodules.every((s) => MODULES[s]), 'osint submodules exist');
+});
