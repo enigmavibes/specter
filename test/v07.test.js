@@ -45,3 +45,22 @@ test('v0.7 modules registered', async () => {
   for (const k of ['github', 'favicon', 'asn']) assert.ok(MODULES[k], `${k} registered`);
   assert.ok(Object.keys(MODULES).length >= 37);
 });
+
+test('SARIF export maps severity findings to results', async () => {
+  const { renderSarifReport } = await import('../src/core/report.js');
+  const sarif = JSON.parse(renderSarifReport({
+    tool: 'specter', version: '0.8.0', command: 'headers x', target: 'x',
+    sections: [{ title: 'Security headers', severity: 'high', summary: 'grade F' }, { title: 'Info', items: ['x'] }],
+  }));
+  assert.equal(sarif.version, '2.1.0');
+  assert.equal(sarif.runs[0].results.length, 1, 'only severity sections become results');
+  assert.equal(sarif.runs[0].results[0].level, 'error');
+  assert.equal(sarif.runs[0].tool.driver.rules.length, 1);
+});
+
+test('surface module registered and intrusive', async () => {
+  const { MODULES } = await import('../src/registry.js');
+  assert.ok(MODULES.surface);
+  assert.equal(MODULES.surface.intrusive, true);
+  assert.ok(Object.keys(MODULES).length >= 38);
+});

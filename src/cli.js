@@ -2,7 +2,7 @@ import { parseArgs } from 'node:util';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { c, log, setQuiet } from './core/colors.js';
 import { banner, legal } from './core/banner.js';
-import { renderHtmlReport, renderMdReport } from './core/report.js';
+import { renderHtmlReport, renderMdReport, renderSarifReport } from './core/report.js';
 import { assertAuthorized, AuthError, loadScope, addToScope, removeFromScope, scopePath, hostOf, isLabHost } from './core/scope.js';
 import { loadWorkspace, appendFindings, listWorkspaces, clearWorkspace, workspacePath } from './core/workspace.js';
 import { MODULES, META, GROUPS } from './registry.js';
@@ -232,6 +232,7 @@ function writeReport(file, report) {
   try {
     if (/\.html?$/i.test(file)) writeFileSync(file, renderHtmlReport(report));
     else if (/\.md$/i.test(file)) writeFileSync(file, renderMdReport(report));
+    else if (/\.sarif$/i.test(file)) writeFileSync(file, renderSarifReport(report));
     else writeFileSync(file, JSON.stringify(report, null, 2) + '\n');
     log.plain(''); log.ok(`Report written to ${c.bold(file)}`);
   } catch (e) { log.err(`could not write report: ${e.message}`); }

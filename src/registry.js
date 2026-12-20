@@ -23,6 +23,7 @@ import subs from './modules/subs.js';
 import dirs from './modules/dirs.js';
 import spider from './modules/spider.js';
 import vhost from './modules/vhost.js';
+import surface from './modules/surface.js';
 import headers from './modules/headers.js';
 import tls from './modules/tls.js';
 import cors from './modules/cors.js';
@@ -39,14 +40,14 @@ import brute from './modules/brute.js';
 export const MODULES = {
   dns, whois, certs, fingerprint, emails, user, wayback, shodan, dorks, robots, ip, cve, bucket,
   links, phone, reverseip, gravatar, github, favicon, asn,
-  ports, subs, dirs, spider, vhost,
+  ports, subs, dirs, spider, vhost, surface,
   headers, tls, cors, cookies, waf, takeover, secrets, git,
   email, decode, pwned, brute,
 };
 
 export const GROUPS = [
   ['OSINT & intel', ['dns', 'whois', 'certs', 'fingerprint', 'emails', 'user', 'github', 'links', 'wayback', 'shodan', 'dorks', 'robots', 'ip', 'reverseip', 'asn', 'cve', 'bucket', 'gravatar', 'phone', 'favicon']],
-  ['Recon (active)', ['ports', 'subs', 'dirs', 'spider', 'vhost']],
+  ['Recon (active)', ['surface', 'ports', 'subs', 'dirs', 'spider', 'vhost']],
   ['Web security', ['headers', 'tls', 'cors', 'cookies', 'waf', 'takeover', 'secrets', 'git']],
   ['Email security', ['email']],
   ['Crypto & credentials', ['decode', 'pwned', 'brute']],
