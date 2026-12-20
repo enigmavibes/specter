@@ -1,0 +1,142 @@
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/enigmavibes/specter/main/assets/logo-256.png" alt="specter" width="130">
+
+# specter
+
+### One CLI for authorized pentesting, OSINT and defensive security.
+
+Recon, content &amp; subdomain discovery, credential testing and security audits —
+in a single cross-platform tool with **zero dependencies**, **scope-gated by design**.
+
+[![npm](https://img.shields.io/npm/v/@enigmavibes/specter?style=flat-square&color=8a4bff&label=npm)](https://www.npmjs.com/package/@enigmavibes/specter)
+[![CI](https://img.shields.io/github/actions/workflow/status/enigmavibes/specter/ci.yml?style=flat-square&label=CI)](https://github.com/enigmavibes/specter/actions/workflows/ci.yml)
+![node](https://img.shields.io/badge/node-%E2%89%A518-3c873a?style=flat-square)
+![deps](https://img.shields.io/badge/dependencies-0-8a4bff?style=flat-square)
+![platforms](https://img.shields.io/badge/Linux%20·%20macOS%20·%20Windows- ?style=flat-square&color=444)
+[![license](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
+
+**[🌐 Website](https://enigmavibes.github.io/specter/)** · **[📦 npm](https://www.npmjs.com/package/@enigmavibes/specter)**
+
+<img src="https://raw.githubusercontent.com/enigmavibes/specter/main/assets/banner.png" alt="specter banner" width="100%">
+
+</div>
+
+## ⚠️ Authorized use only
+
+specter is for security professionals and students testing systems **they own or are explicitly permitted to assess** — pentest engagements, bug-bounty scope, CTFs and home labs. Unauthorized scanning, access or credential testing is illegal in most countries.
+
+Active modules (port scan, subdomain/content discovery, credential testing) are **blocked unless the target is authorized**: it must be a local/lab host, be in your scope file, or you must pass `--i-am-authorized`. Passive OSINT works anywhere because it only queries public data. There's no mass-targeting, no evasion, and no bundled exploits.
+
+## Install
+
+```bash
+# run without installing
+npx @enigmavibes/specter osint example.com
+
+# or install globally for the `specter` command
+npm install -g @enigmavibes/specter
+specter --help
+```
+
+Needs **Node.js 18+**. Works the same on Linux, macOS and Windows.
+
+## What it does
+
+| | Command | What it does |
+|---|---|---|
+| 🛰️ | `osint <domain>` | Passive sweep: DNS + WHOIS + certificates + fingerprint |
+| 🌐 | `dns <domain>` | A / AAAA / MX / NS / TXT / SOA / CAA + reverse DNS |
+| 📜 | `whois <domain\|ip>` | Registration data via IANA referral |
+| 🔏 | `certs <domain>` | Subdomains from Certificate Transparency (crt.sh) |
+| 🖐️ | `fingerprint <url>` | Status, title, headers and detected tech stack |
+| 📧 | `emails <url>` | Harvest e-mails from a page (incl. obfuscated) |
+| 👤 | `user <name>` | Find a username across 16 public platforms |
+| 🔌 | `ports <host>` | TCP connect scan (top ports or a custom range) |
+| 🧭 | `subs <domain>` | Brute-force subdomains via DNS |
+| 📂 | `dirs <url>` | Content discovery (paths &amp; files) with soft-404 filtering |
+| 🛡️ | `headers <url>` | Grade a site's HTTP security headers |
+| 🔐 | `tls <host>` | Inspect the certificate, protocol and expiry |
+| 🔑 | `brute <url>` | Credential testing on a login form or HTTP Basic |
+
+## Quickstart
+
+```bash
+# Recon a domain you're assessing
+specter osint target.com -o report.html        # full passive sweep → HTML report
+
+# Add it to your authorized scope, then go active
+specter scope add target.com
+specter subs target.com --rate 20
+specter ports target.com --ports 1-1024 --concurrency 200
+specter dirs https://target.com --ext php,bak -o dirs.json
+
+# Defensive: audit your own site
+specter headers https://my-site.com
+specter tls my-site.com
+
+# OSINT on a handle
+specter user someuser
+
+# Credential testing on a lab login (form POST)
+specter brute http://lab.local/login --users admin --fail "Invalid"
+```
+
+## Scope &amp; authorization
+
+Active modules check the target against your scope before running:
+
+```bash
+specter scope add target.com      # a domain also covers its subdomains
+specter scope add 10.0.0.0/8      # CIDR ranges work too
+specter scope list
+specter scope remove target.com
+```
+
+- **Always allowed**, no scope needed: `localhost`, private ranges (`10/8`, `192.168/16`, …) and lab suffixes (`.local`, `.test`, `.lan`).
+- **One-off authorized target** not in your scope: add `--i-am-authorized` (recorded with a timestamp in `~/.specter/scope.json`).
+- **Passive OSINT** (`dns`, `whois`, `certs`, `fingerprint`, `emails`, `user`) never needs a scope — it only reads public data.
+
+## Reports
+
+Any command can write a report with `-o`:
+
+```bash
+specter osint target.com -o report.html   # self-contained HTML
+specter dirs https://target.com -o out.json
+specter headers https://site.com --json   # JSON to stdout, for piping
+```
+
+## Common options
+
+```
+-o, --out <file>       Write a .json or .html report
+    --json             Print results as JSON to stdout
+-w, --wordlist <file>  Custom wordlist (subs, dirs, brute)
+    --concurrency <n>  Parallel workers
+    --rate <n>         Max requests per second (be polite)
+    --timeout <ms>     Per-request timeout
+    --i-am-authorized  Confirm you may actively test an out-of-scope target
+    --resolver <ip>    DNS resolver(s) for dns/subs
+    --ports <spec>     top | 22,80,443 | 1-1024
+    --ext <list>       Extensions to append in dirs, e.g. php,txt,bak
+    --no-banner        Hide the banner
+```
+
+Run `specter <command> --help` for a command's own options.
+
+## Why another tool?
+
+Most workflows mean juggling a dozen separate binaries. specter bundles the everyday recon/OSINT/defense tasks into one consistent CLI that installs in seconds, runs anywhere Node runs, ships zero dependencies (nothing to audit but the source), and refuses to touch a target you haven't authorized.
+
+It is **not** a replacement for nmap/Burp/Metasploit on a serious engagement — it's the fast, scriptable, teachable Swiss-army knife for the 80% you reach for first.
+
+## Contributing
+
+New modules, OSINT sources, wordlists and translations are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), and please read the responsible-use rules in [SECURITY.md](SECURITY.md).
+
+A ⭐ helps other people find it.
+
+## License
+
+[MIT](LICENSE) — provided for lawful, authorized security work only. You are responsible for how you use it.

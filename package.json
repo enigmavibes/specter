@@ -1,0 +1,54 @@
+{
+  "name": "@enigmavibes/specter",
+  "version": "0.1.0",
+  "description": "A cross-platform CLI toolkit for authorized pentesting, OSINT and defensive security. Recon, content & subdomain discovery, credential testing, security audits. Zero dependencies, scope-gated by design.",
+  "type": "module",
+  "bin": {
+    "specter": "bin/specter.js"
+  },
+  "files": [
+    "bin",
+    "src"
+  ],
+  "scripts": {
+    "start": "node bin/specter.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "security",
+    "pentest",
+    "pentesting",
+    "osint",
+    "recon",
+    "reconnaissance",
+    "bruteforce",
+    "cybersecurity",
+    "infosec",
+    "red-team",
+    "blue-team",
+    "ctf",
+    "cli",
+    "subdomain",
+    "port-scanner",
+    "security-headers"
+  ],
+  "author": {
+    "name": "enigma",
+    "url": "https://github.com/enigmavibes"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/enigmavibes/specter.git"
+  },
+  "homepage": "https://enigmavibes.github.io/specter/",
+  "bugs": {
+    "url": "https://github.com/enigmavibes/specter/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

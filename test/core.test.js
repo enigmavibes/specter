@@ -1,0 +1,70 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { hostOf, isLabHost, matchesEntry } from '../src/core/scope.js';
+import { pool, sleep } from '../src/core/pool.js';
+import { loadWordlist, TOP_PORTS } from '../src/core/wordlists.js';
+import { renderHtmlReport } from '../src/core/report.js';
+
+test('hostOf strips scheme, port and path', () => {
+  assert.equal(hostOf('https://Example.com:8443/admin?x=1'), 'example.com');
+  assert.equal(hostOf('http://10.0.0.5/'), '10.0.0.5');
+  assert.equal(hostOf('sub.example.com'), 'sub.example.com');
+  assert.equal(hostOf('[2606:4700::1]:443'), '2606:4700::1');
+});
+
+test('lab/private hosts are recognised', () => {
+  assert.ok(isLabHost('localhost'));
+  assert.ok(isLabHost('127.0.0.1'));
+  assert.ok(isLabHost('192.168.1.10'));
+  assert.ok(isLabHost('10.1.2.3'));
+  assert.ok(isLabHost('box.local'));
+  assert.ok(isLabHost('app.test'));
+  assert.ok(!isLabHost('example.com'));
+  assert.ok(!isLabHost('8.8.8.8'));
+});
+
+test('scope entries match hosts, subdomains and CIDRs', () => {
+  assert.ok(matchesEntry('example.com', 'example.com'));
+  assert.ok(matchesEntry('api.example.com', 'example.com'), 'bare domain covers subdomains');
+  assert.ok(matchesEntry('api.example.com', '*.example.com'));
+  assert.ok(!matchesEntry('evil-example.com', 'example.com'));
+  assert.ok(matchesEntry('10.0.5.9', '10.0.0.0/8'));
+  assert.ok(!matchesEntry('11.0.5.9', '10.0.0.0/8'));
+});
+
+test('pool preserves order, caps concurrency and reports errors', async () => {
+  let running = 0, peak = 0;
+  const res = await pool([1, 2, 3, 4, 5, 6], async (n) => {
+    running++; peak = Math.max(peak, running);
+    await sleep(10);
+    running--;
+    if (n === 3) throw new Error('boom');
+    return n * 2;
+  }, { concurrency: 2 });
+  assert.ok(peak <= 2, `peak ${peak} should be <= 2`);
+  assert.deepEqual(res.map((r) => (r.ok ? r.value : 'E')), [2, 4, 'E', 8, 10, 12]);
+});
+
+test('pool rate limit throttles throughput', async () => {
+  const start = Date.now();
+  await pool([1, 2, 3, 4], async () => {}, { concurrency: 4, rate: 20 }); // 50ms gap
+  assert.ok(Date.now() - start >= 120, 'four tasks at 20/s take >= ~150ms');
+});
+
+test('wordlists load, dedupe and skip comments', () => {
+  const subs = loadWordlist(null, 'subdomains.txt');
+  assert.ok(subs.includes('www') && subs.includes('api'));
+  assert.ok(!subs.some((l) => l.startsWith('#')));
+  assert.equal(subs.length, new Set(subs).size, 'no duplicates');
+  assert.equal(TOP_PORTS[443], 'https');
+});
+
+test('HTML report escapes untrusted values', () => {
+  const html = renderHtmlReport({
+    tool: 'specter', version: '0.1.0', command: 'specter dns x', target: '<img src=x onerror=alert(1)>',
+    startedAt: 't', finishedAt: 't', sections: [{ title: 'S', items: ['<script>bad()</script>'] }],
+  });
+  assert.ok(!html.includes('<img src=x'));
+  assert.ok(!html.includes('<script>bad()'));
+  assert.ok(html.includes('&lt;script&gt;'));
+});

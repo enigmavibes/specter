@@ -1,0 +1,5 @@
+node_modules/
+*.log
+specter-report-*.*
+.specter/
+.DS_Store
