@@ -12,7 +12,7 @@ import { hostOf, loadScope } from './core/scope.js';
 
 const HISTFILE = join(process.env.SPECTER_HOME || join(homedir(), '.specter'), 'history');
 const BUILTINS = ['help', 'exit', 'quit', 'clear', 'use', 'unuse', 'set', 'unset', 'authorize', 'status', 'banner', 'report', 'commands'];
-const BASE = [...Object.keys(MODULES), ...Object.keys(META), 'scope', 'doctor', 'install', ...TOOLS.map((t) => t.key), ...BUILTINS];
+const BASE = [...Object.keys(MODULES), ...Object.keys(META), 'scope', 'doctor', 'install', 'workspace', ...TOOLS.map((t) => t.key), ...BUILTINS];
 // Claude-Code-style: commands work bare or with a leading slash.
 const COMMANDS = [...BASE, ...BASE.map((c) => '/' + c)];
 
@@ -117,7 +117,7 @@ export function startRepl() {
       else if (cmd === 'commands') log.plain('  ' + BASE.join('  '));
       else if (cmd === 'status') status(session);
       else if (cmd === 'banner') console.log(banner(pkg.version));
-      else if (cmd === 'use') { session.target = args[0] || null; session.target ? log.ok(`target set to ${c.cyan(session.target)}`) : log.warn('usage: use <target>'); }
+      else if (cmd === 'use') { session.target = args[0] || null; session.persist = !!session.target; session.target ? log.ok(`target set to ${c.cyan(session.target)} ${c.dim('(findings auto-saved to its workspace)')}`) : log.warn('usage: use <target>'); }
       else if (cmd === 'unuse') { session.target = null; log.ok('target cleared'); }
       else if (cmd === 'authorize') {
         const h = hostOf(args[0] || '');

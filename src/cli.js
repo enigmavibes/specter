@@ -2,8 +2,9 @@ import { parseArgs } from 'node:util';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { c, log, setQuiet } from './core/colors.js';
 import { banner, legal } from './core/banner.js';
-import { renderHtmlReport } from './core/report.js';
+import { renderHtmlReport, renderMdReport } from './core/report.js';
 import { assertAuthorized, AuthError, loadScope, addToScope, removeFromScope, scopePath, hostOf, isLabHost } from './core/scope.js';
+import { loadWorkspace, appendFindings, listWorkspaces, clearWorkspace, workspacePath } from './core/workspace.js';
 import { MODULES, META, GROUPS } from './registry.js';
 import { TOOLS, TOOL_BY_KEY } from './core/tools.js';
 import { which, runTool } from './core/exec.js';
@@ -21,6 +22,7 @@ const OPTIONS = {
   'i-am-authorized': { type: 'boolean' },
   'dry-run': { type: 'boolean' },
   yes: { type: 'boolean' },
+  save: { type: 'boolean' },
   concurrency: { type: 'string' },
   rate: { type: 'string' },
   timeout: { type: 'string' },
@@ -64,6 +66,7 @@ ${c.bold('USAGE')}  specter <command> <target> [options]   ${c.dim('· run `spec
     ${c.cyan('scope'.padEnd(12))} Manage authorized targets (list|add|remove|clear|path)
     ${c.cyan('doctor'.padEnd(12))} Check which external tools (nmap, nuclei…) are installed
     ${c.cyan('install'.padEnd(12))} Install an external tool via your package manager
+    ${c.cyan('workspace'.padEnd(12))} Persistent per-target findings (list|show|report|clear) · --save
 
 ${rows}
 
@@ -132,6 +135,7 @@ export async function dispatch(argv, session = {}) {
   if (first === '-v' || first === '--version') { console.log(pkg.version); return; }
   if (first === 'help' || ((first === '-h' || first === '--help') && argv.length === 1)) { console.log(helpText()); return; }
   if (first === 'scope') return void handleScope(argv.slice(1), session);
+  if (first === 'workspace' || first === 'ws') return void handleWorkspace(argv.slice(1));
   if (first === 'doctor') return void runDoctor();
   if (first === 'install') {
     const dry = argv.includes('--dry-run');
@@ -184,9 +188,40 @@ export async function dispatch(argv, session = {}) {
     target: target || null, startedAt: started.toISOString(), finishedAt: finished.toISOString(),
     sections: result?.sections || [],
   };
+  if ((o.save || session.persist) && target && report.sections.length) {
+    try { appendFindings(target, report.command, report.sections); if (!o.json) log.info(`Saved to workspace ${c.cyan(hostOf(target) || target)}`); } catch { /* ignore */ }
+  }
+
   if (o.json) { setQuiet(false); console.log(JSON.stringify(report, null, 2)); return report; }
   if (o.out) writeReport(o.out, report);
   return report;
+}
+
+function handleWorkspace(args) {
+  const [action, value] = args;
+  if (!action || action === 'list') {
+    const ws = listWorkspaces();
+    console.log(`\n  ${c.bold('Workspaces')} ${c.dim(`(${workspacePath('…').replace(/[^/\\]+$/, '')})`)}`);
+    if (!ws.length) console.log(`  ${c.dim('none yet — run with')} ${c.cyan('--save')} ${c.dim('or set a target in the shell')}`);
+    else ws.forEach((w) => console.log(`    ${c.green('•')} ${String(w.target).padEnd(28)} ${c.dim(`${w.findings} findings · ${(w.updated || '').slice(0, 10)}`)}`));
+    console.log(''); return;
+  }
+  if (action === 'show' && value) {
+    const w = loadWorkspace(value);
+    console.log(`\n  ${c.bold(value)} — ${w.sections.length} findings (updated ${(w.updated || '—').slice(0, 19)})`);
+    w.sections.filter((s) => s.title?.startsWith('▸')).forEach((s) => console.log(`    ${c.dim(s.title)}`));
+    console.log(`\n  ${c.dim('export with')} ${c.cyan(`specter workspace report ${value} out.html`)}\n`); return;
+  }
+  if (action === 'report' && value) {
+    const w = loadWorkspace(value);
+    if (!w.sections.length) { log.warn('empty workspace'); return; }
+    const file = args[2] || `specter-${String(value).replace(/[^a-z0-9.-]/gi, '_')}.html`;
+    writeReport(file, { tool: 'specter', version: pkg.version, command: `workspace ${value}`, target: value, startedAt: w.created, finishedAt: w.updated || new Date().toISOString(), sections: w.sections });
+    return;
+  }
+  if (action === 'clear' && value) { clearWorkspace(value); console.log(`  ${c.yellow('!')} cleared workspace ${value}`); return; }
+  if (action === 'path' && value) { console.log(workspacePath(value)); return; }
+  log.err('usage: specter workspace <list|show|report|clear|path> [target] [file]');
 }
 
 export { writeReport };
@@ -196,6 +231,7 @@ const num = (v) => (v == null ? undefined : +v);
 function writeReport(file, report) {
   try {
     if (/\.html?$/i.test(file)) writeFileSync(file, renderHtmlReport(report));
+    else if (/\.md$/i.test(file)) writeFileSync(file, renderMdReport(report));
     else writeFileSync(file, JSON.stringify(report, null, 2) + '\n');
     log.plain(''); log.ok(`Report written to ${c.bold(file)}`);
   } catch (e) { log.err(`could not write report: ${e.message}`); }

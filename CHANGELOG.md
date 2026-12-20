@@ -2,6 +2,17 @@
 
 All notable changes are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] - 2026-12-20
+
+### Added
+- **Persistent workspaces** — `--save` appends any command's findings to a per-target store; `workspace list|show|report|clear` manages them and exports the whole engagement at once. In the shell, setting a target with `use` auto-saves.
+- **Executive summary** at the top of every HTML report (high/medium/low counts + notable findings).
+- **Markdown reports** — write `-o report.md` for a Markdown document.
+- New modules: **`github`** (public user/org recon + top repos), **`favicon`** (Shodan favicon-hash pivot), **`asn`** (ASN owner + announced IP prefixes via RIPEstat).
+
+### Changed
+- 37 native modules + the `recon` sweep.
+
 ## [0.6.0] - 2026-12-20
 
 ### Added
@@ -79,6 +90,7 @@ All notable changes are documented here, following [Keep a Changelog](https://ke
 - JSON and self-contained HTML reports via `--json` / `-o`.
 - Concurrency pool with optional requests-per-second rate limiting. Zero dependencies.
 
+[0.7.0]: https://github.com/enigmavibes/specter/releases/tag/v0.7.0
 [0.6.0]: https://github.com/enigmavibes/specter/releases/tag/v0.6.0
 [0.5.0]: https://github.com/enigmavibes/specter/releases/tag/v0.5.0
 [0.4.0]: https://github.com/enigmavibes/specter/releases/tag/v0.4.0

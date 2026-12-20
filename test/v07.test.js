@@ -1,0 +1,47 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+// isolate workspace storage
+process.env.SPECTER_HOME = mkdtempSync(join(tmpdir(), 'specter-ws-'));
+
+test('workspace append, load and clear', async () => {
+  const ws = await import('../src/core/workspace.js');
+  ws.appendFindings('acme.test', 'dns acme.test', [{ title: 'DNS', items: ['a', 'b'] }]);
+  ws.appendFindings('acme.test', 'headers acme.test', [{ title: 'Headers', severity: 'high', summary: 'bad' }]);
+  const loaded = ws.loadWorkspace('acme.test');
+  assert.ok(loaded.sections.length >= 4, 'sections accumulated with command headers');
+  assert.ok(ws.listWorkspaces().some((w) => w.target === 'acme.test'));
+  assert.ok(ws.clearWorkspace('acme.test'));
+  assert.equal(ws.loadWorkspace('acme.test').sections.length, 0);
+});
+
+test('markdown report has exec summary, severity and tables', async () => {
+  const { renderMdReport } = await import('../src/core/report.js');
+  const md = renderMdReport({
+    tool: 'specter', version: '0.7.0', command: 'recon acme.test', target: 'acme.test',
+    startedAt: 't', finishedAt: 't',
+    sections: [
+      { title: 'Email', severity: 'high', summary: 'spoofable', kv: { SPF: 'missing' } },
+      { title: 'Ports', rows: [{ port: 22, service: 'ssh' }], columns: ['port', 'service'] },
+    ],
+  });
+  assert.match(md, /## Executive summary/);
+  assert.match(md, /\*\*High:\*\* 1/);
+  assert.match(md, /\| port \| service \|/);
+});
+
+test('html report includes an executive summary when findings have severity', async () => {
+  const { renderHtmlReport } = await import('../src/core/report.js');
+  const html = renderHtmlReport({ tool: 'specter', version: '0.7.0', command: 'x', target: 't', startedAt: 't', finishedAt: 't', sections: [{ title: 'S', severity: 'high', summary: 'bad' }] });
+  assert.match(html, /Executive summary/);
+  assert.match(html, /chip sev-high/);
+});
+
+test('v0.7 modules registered', async () => {
+  const { MODULES } = await import('../src/registry.js');
+  for (const k of ['github', 'favicon', 'asn']) assert.ok(MODULES[k], `${k} registered`);
+  assert.ok(Object.keys(MODULES).length >= 37);
+});
