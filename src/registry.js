@@ -9,14 +9,15 @@ import subs from './modules/subs.js';
 import dirs from './modules/dirs.js';
 import headers from './modules/headers.js';
 import tls from './modules/tls.js';
+import cors from './modules/cors.js';
 import brute from './modules/brute.js';
 
-export const MODULES = { dns, whois, certs, fingerprint, emails, user, ports, subs, dirs, headers, tls, brute };
+export const MODULES = { dns, whois, certs, fingerprint, emails, user, ports, subs, dirs, headers, tls, cors, brute };
 
 export const GROUPS = [
   ['OSINT (passive)', ['dns', 'whois', 'certs', 'fingerprint', 'emails', 'user']],
   ['Recon (active)', ['ports', 'subs', 'dirs']],
-  ['Defense', ['headers', 'tls']],
+  ['Defense', ['headers', 'tls', 'cors']],
   ['Credentials (active)', ['brute']],
 ];
 
