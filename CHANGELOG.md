@@ -2,6 +2,18 @@
 
 All notable changes are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-20
+
+### Added
+- **`recon <domain>`** — a full passive investigation that runs 15+ OSINT/web/intel modules (DNS, WHOIS, IP, reverse-IP, Shodan, certs, fingerprint, headers, CORS, cookies, WAF, email, takeover, robots, Wayback, secrets, links) and compiles **one report**.
+- **Investigation report in the shell** — the interactive shell now accumulates every command's findings; `report [file]` (and automatically on exit) writes a single HTML document with everything collected.
+- **Polished shell UI** — boxed welcome panel and logo, Claude-Code-style.
+- Adopted the improved **`cors`** module (HTTP methods + CORS) contributed by @Phantom6Paradise7.
+- `user` now checks ~40 platforms; bigger built-in password dictionary.
+
+### Improved
+- **`brute`** dictionary attack: automatic **CSRF token** extraction and **session-cookie** handling, **JSON login** support (`--json-body`), and more robust success/failure detection.
+
 ## [0.5.0] - 2026-12-20
 
 ### Added — deeper OSINT reach
@@ -67,6 +79,7 @@ All notable changes are documented here, following [Keep a Changelog](https://ke
 - JSON and self-contained HTML reports via `--json` / `-o`.
 - Concurrency pool with optional requests-per-second rate limiting. Zero dependencies.
 
+[0.6.0]: https://github.com/enigmavibes/specter/releases/tag/v0.6.0
 [0.5.0]: https://github.com/enigmavibes/specter/releases/tag/v0.5.0
 [0.4.0]: https://github.com/enigmavibes/specter/releases/tag/v0.4.0
 [0.3.0]: https://github.com/enigmavibes/specter/releases/tag/v0.3.0

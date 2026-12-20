@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { c, log } from './core/colors.js';
 import { banner, legal } from './core/banner.js';
+import { renderHtmlReport } from './core/report.js';
 import { dispatch, pkg, writeReport } from './cli.js';
 import { MODULES, META } from './registry.js';
 import { TOOLS } from './core/tools.js';
@@ -69,11 +70,25 @@ function replHelp() {
   log.plain(`  ${c.dim('Commands also work with a leading slash, e.g.')} ${c.cyan('/osint example.com')}`);
 }
 
+function box(lines) {
+  const strip = (s) => s.replace(/\x1b\[[0-9;]*m/g, '');
+  const w = Math.max(...lines.map((l) => strip(l).length));
+  const top = c.violet('╭' + '─'.repeat(w + 2) + '╮');
+  const bot = c.violet('╰' + '─'.repeat(w + 2) + '╯');
+  const body = lines.map((l) => c.violet('│ ') + l + ' '.repeat(w - strip(l).length) + c.violet(' │'));
+  return '  ' + [top, ...body, bot].join('\n  ');
+}
+
 export function startRepl() {
-  const session = { interactive: true, target: null, flags: {}, auth: [], authorized: false };
+  const session = { interactive: true, target: null, flags: {}, auth: [], authorized: false, investigation: [], started: new Date().toISOString() };
   console.log(banner(pkg.version));
-  console.log(legal());
-  console.log(`  ${c.dim('Interactive shell. Type')} ${c.cyan('help')} ${c.dim('for built-ins,')} ${c.cyan('commands')} ${c.dim('to list modules,')} ${c.cyan('exit')} ${c.dim('to quit.')}\n`);
+  console.log(box([
+    `${c.bold('Interactive shell')} ${c.dim('— OSINT · recon · web · defense · credentials')}`,
+    `${c.dim('Type a command or')} ${c.cyan('/command')}${c.dim('.  ')}${c.cyan('recon <domain>')} ${c.dim('runs everything.')}`,
+    `${c.cyan('help')} ${c.dim('built-ins · ')}${c.cyan('commands')} ${c.dim('list · ')}${c.cyan('report')} ${c.dim('save findings · ')}${c.cyan('exit')} ${c.dim('quit')}`,
+    `${c.yellow('⚠')} ${c.dim('Authorized targets only. Findings are saved to a report on exit.')}`,
+  ]));
+  console.log('');
 
   let history = [];
   try { history = readFileSync(HISTFILE, 'utf8').split('\n').filter(Boolean).reverse().slice(0, 500); } catch { /* none */ }
@@ -112,10 +127,18 @@ export function startRepl() {
       else if (cmd === 'set') { if (args[0] && args[1] != null) { session.flags[args[0]] = args[1]; log.ok(`${args[0]} = ${args[1]}`); } else log.warn('usage: set <key> <value>'); }
       else if (cmd === 'unset') { delete session.flags[args[0]]; log.ok(`unset ${args[0]}`); }
       else if (cmd === 'report' || cmd === 'export') {
-        if (!session.lastReport) log.warn('no results yet — run a command first');
-        else writeReport(args[0] || `specter-report-${Date.now()}.html`, session.lastReport);
+        if (!session.investigation.length) log.warn('no results yet — run a command first');
+        else writeReport(args[0] || defaultReportName(session), buildInvestigation(session));
       }
-      else { const rep = await dispatch([cmd, ...args], session); if (rep) session.lastReport = rep; }
+      else {
+        const rep = await dispatch([cmd, ...args], session);
+        if (rep && rep.sections && rep.sections.length) {
+          session.lastReport = rep;
+          // accumulate into the running investigation, tagged by the command
+          session.investigation.push({ title: `▸ ${rep.command}`, summary: new Date().toLocaleTimeString(), kv: {} });
+          session.investigation.push(...rep.sections);
+        }
+      }
     } catch (e) { log.err(e.message); }
     rl.setPrompt(prompt(session));
     rl.prompt();
@@ -128,7 +151,28 @@ export function startRepl() {
     else rl.close();
   });
 
-  rl.on('close', () => { console.log(`\n  ${c.dim('stay ethical ✦')}`); process.exit(0); });
+  rl.on('close', () => {
+    if (session.investigation.length) {
+      const file = defaultReportName(session);
+      try { writeFileSync(file, renderHtmlReport(buildInvestigation(session))); console.log(`\n  ${c.green('✦')} Investigation report saved: ${c.bold(file)}`); }
+      catch { /* ignore */ }
+    }
+    console.log(`\n  ${c.dim('stay ethical ✦')}`);
+    process.exit(0);
+  });
+}
+
+function buildInvestigation(session) {
+  return {
+    tool: 'specter', version: pkg.version,
+    command: `investigation${session.target ? ' · ' + session.target : ''}`,
+    target: session.target || 'session', startedAt: session.started, finishedAt: new Date().toISOString(),
+    sections: session.investigation,
+  };
+}
+function defaultReportName(session) {
+  const t = (session.target || 'session').replace(/[^a-z0-9.-]/gi, '_');
+  return `specter-${t}-${new Date().toISOString().slice(0, 10)}.html`;
 }
 
 function appendHistory(line) {

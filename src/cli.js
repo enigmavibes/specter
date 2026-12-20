@@ -42,6 +42,8 @@ const OPTIONS = {
   passwords: { type: 'string' },
   password: { type: 'string' },
   basic: { type: 'boolean' },
+  'json-body': { type: 'boolean' },
+  csrf: { type: 'string' },
   data: { type: 'string' },
   fail: { type: 'string' },
   success: { type: 'string' },
