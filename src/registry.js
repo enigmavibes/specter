@@ -11,6 +11,10 @@ import robots from './modules/robots.js';
 import ip from './modules/ip.js';
 import cve from './modules/cve.js';
 import bucket from './modules/bucket.js';
+import links from './modules/links.js';
+import phone from './modules/phone.js';
+import reverseip from './modules/reverseip.js';
+import gravatar from './modules/gravatar.js';
 import ports from './modules/ports.js';
 import subs from './modules/subs.js';
 import dirs from './modules/dirs.js';
@@ -31,13 +35,14 @@ import brute from './modules/brute.js';
 
 export const MODULES = {
   dns, whois, certs, fingerprint, emails, user, wayback, shodan, dorks, robots, ip, cve, bucket,
+  links, phone, reverseip, gravatar,
   ports, subs, dirs, spider, vhost,
   headers, tls, cors, cookies, waf, takeover, secrets, git,
   email, decode, pwned, brute,
 };
 
 export const GROUPS = [
-  ['OSINT & intel', ['dns', 'whois', 'certs', 'fingerprint', 'emails', 'user', 'wayback', 'shodan', 'dorks', 'robots', 'ip', 'cve', 'bucket']],
+  ['OSINT & intel', ['dns', 'whois', 'certs', 'fingerprint', 'emails', 'user', 'links', 'wayback', 'shodan', 'dorks', 'robots', 'ip', 'reverseip', 'cve', 'bucket', 'gravatar', 'phone']],
   ['Recon (active)', ['ports', 'subs', 'dirs', 'spider', 'vhost']],
   ['Web security', ['headers', 'tls', 'cors', 'cookies', 'waf', 'takeover', 'secrets', 'git']],
   ['Email security', ['email']],

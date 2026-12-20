@@ -2,6 +2,19 @@
 
 All notable changes are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-20
+
+### Added — deeper OSINT reach
+- **`links`** — OSINT resource launcher: detects the target type (domain/IP/email/username/phone) and prints curated links to specialised OSINT sites (crt.sh, Shodan, Censys, VirusTotal, HIBP, Hunter, WhatsMyName, Wayback, and more).
+- **`phone`** — offline phone-number analysis: country, calling code, national/E.164 format and a line-type hint, plus verification links.
+- **`reverseip`** — find other domains hosted on the same IP.
+- **`gravatar`** — resolve the public Gravatar profile and linked accounts for an email.
+
+### Changed — richer interactive CLI
+- The shell now accepts **slash commands** (`/osint example.com`), Claude-Code style, alongside the bare form.
+- New **`report [file]`** built-in saves the last command's results as HTML or JSON.
+- 34 native modules in total.
+
 ## [0.4.0] - 2026-12-20
 
 ### Added — new security domains
@@ -54,6 +67,7 @@ All notable changes are documented here, following [Keep a Changelog](https://ke
 - JSON and self-contained HTML reports via `--json` / `-o`.
 - Concurrency pool with optional requests-per-second rate limiting. Zero dependencies.
 
+[0.5.0]: https://github.com/enigmavibes/specter/releases/tag/v0.5.0
 [0.4.0]: https://github.com/enigmavibes/specter/releases/tag/v0.4.0
 [0.3.0]: https://github.com/enigmavibes/specter/releases/tag/v0.3.0
 [0.2.0]: https://github.com/enigmavibes/specter/releases/tag/v0.2.0

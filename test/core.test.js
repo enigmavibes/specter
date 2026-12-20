@@ -137,3 +137,31 @@ test('v0.4 domains are all registered', async () => {
   for (const k of ['email', 'ip', 'cve', 'decode', 'pwned', 'cookies', 'bucket', 'git', 'robots']) assert.ok(MODULES[k], `${k} registered`);
   assert.ok(Object.keys(MODULES).length >= 30);
 });
+
+test('phone module detects country and formats offline', async () => {
+  const phone = (await import('../src/modules/phone.js')).default;
+  const quiet = new Proxy({}, { get: () => () => {} });
+  const col = new Proxy({}, { get: () => (s) => String(s) });
+  const r = await phone.run({ target: '+33 6 12 34 56 78', opts: {}, log: quiet, c: col });
+  assert.equal(r.sections[0].kv['E.164'], '+33612345678');
+  assert.match(r.sections[0].kv.Country, /France/);
+  assert.equal(r.sections[0].kv['Type hint'], 'mobile');
+});
+
+test('links module classifies targets and builds resource URLs', async () => {
+  const links = (await import('../src/modules/links.js')).default;
+  const quiet = new Proxy({}, { get: () => () => {} });
+  const col = new Proxy({}, { get: () => (s) => String(s) });
+  const dom = await links.run({ target: 'example.com', opts: {}, log: quiet, c: col });
+  assert.match(dom.sections[0].title, /domain/);
+  assert.ok(dom.sections[0].rows.some((x) => x.url.includes('crt.sh')));
+  const email = await links.run({ target: 'a@b.com', opts: {}, log: quiet, c: col });
+  assert.match(email.sections[0].title, /email/);
+  assert.ok(email.sections[0].rows.some((x) => x.url.includes('haveibeenpwned')));
+});
+
+test('v0.5 OSINT-reach modules are registered', async () => {
+  const { MODULES } = await import('../src/registry.js');
+  for (const k of ['links', 'phone', 'reverseip', 'gravatar']) assert.ok(MODULES[k], `${k} registered`);
+  assert.ok(Object.keys(MODULES).length >= 34);
+});

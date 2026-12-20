@@ -4,14 +4,16 @@ import { join } from 'node:path';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { c, log } from './core/colors.js';
 import { banner, legal } from './core/banner.js';
-import { dispatch, pkg } from './cli.js';
+import { dispatch, pkg, writeReport } from './cli.js';
 import { MODULES, META } from './registry.js';
 import { TOOLS } from './core/tools.js';
 import { hostOf, loadScope } from './core/scope.js';
 
 const HISTFILE = join(process.env.SPECTER_HOME || join(homedir(), '.specter'), 'history');
-const BUILTINS = ['help', 'exit', 'quit', 'clear', 'use', 'unuse', 'set', 'unset', 'authorize', 'status', 'banner'];
-const COMMANDS = [...Object.keys(MODULES), ...Object.keys(META), 'scope', 'doctor', 'install', ...TOOLS.map((t) => t.key), ...BUILTINS];
+const BUILTINS = ['help', 'exit', 'quit', 'clear', 'use', 'unuse', 'set', 'unset', 'authorize', 'status', 'banner', 'report', 'commands'];
+const BASE = [...Object.keys(MODULES), ...Object.keys(META), 'scope', 'doctor', 'install', ...TOOLS.map((t) => t.key), ...BUILTINS];
+// Claude-Code-style: commands work bare or with a leading slash.
+const COMMANDS = [...BASE, ...BASE.map((c) => '/' + c)];
 
 // Minimal shell-style tokenizer (handles "quotes" and 'quotes').
 function tokenize(line) {
@@ -54,6 +56,7 @@ function replHelp() {
     ['set <key> <val>', 'set a default flag (rate, concurrency, timeout)'],
     ['unset <key>', 'remove a default flag'],
     ['authorize <host>', 'authorize an out-of-scope target for this session'],
+    ['report [file]', 'save the last command\'s results (.html or .json)'],
     ['scope ...', 'manage the persistent scope file'],
     ['doctor', 'check installed external tools'],
     ['status', 'show session state'],
@@ -62,6 +65,8 @@ function replHelp() {
     ['exit / quit', 'leave the shell  (Ctrl-D)'],
   ];
   for (const [k, v] of rows) log.plain(`    ${c.cyan(k.padEnd(18))} ${c.dim(v)}`);
+  log.plain('');
+  log.plain(`  ${c.dim('Commands also work with a leading slash, e.g.')} ${c.cyan('/osint example.com')}`);
 }
 
 export function startRepl() {
@@ -88,12 +93,13 @@ export function startRepl() {
     const argv = tokenize(line);
     if (!argv.length) { rl.prompt(); return; }
     appendHistory(line);
-    const [cmd, ...args] = argv;
+    const [rawCmd, ...args] = argv;
+    const cmd = rawCmd.replace(/^\//, ''); // slash commands, Claude-Code style
     try {
       if (cmd === 'exit' || cmd === 'quit') { rl.close(); return; }
       else if (cmd === 'clear') { console.clear(); }
       else if (cmd === 'help') replHelp();
-      else if (cmd === 'commands') log.plain('  ' + COMMANDS.join('  '));
+      else if (cmd === 'commands') log.plain('  ' + BASE.join('  '));
       else if (cmd === 'status') status(session);
       else if (cmd === 'banner') console.log(banner(pkg.version));
       else if (cmd === 'use') { session.target = args[0] || null; session.target ? log.ok(`target set to ${c.cyan(session.target)}`) : log.warn('usage: use <target>'); }
@@ -105,7 +111,11 @@ export function startRepl() {
       }
       else if (cmd === 'set') { if (args[0] && args[1] != null) { session.flags[args[0]] = args[1]; log.ok(`${args[0]} = ${args[1]}`); } else log.warn('usage: set <key> <value>'); }
       else if (cmd === 'unset') { delete session.flags[args[0]]; log.ok(`unset ${args[0]}`); }
-      else await dispatch(argv, session);
+      else if (cmd === 'report' || cmd === 'export') {
+        if (!session.lastReport) log.warn('no results yet — run a command first');
+        else writeReport(args[0] || `specter-report-${Date.now()}.html`, session.lastReport);
+      }
+      else { const rep = await dispatch([cmd, ...args], session); if (rep) session.lastReport = rep; }
     } catch (e) { log.err(e.message); }
     rl.setPrompt(prompt(session));
     rl.prompt();
