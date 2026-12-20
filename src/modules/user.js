@@ -20,6 +20,19 @@ const SITES = [
   ['itch.io', (u) => `https://${u}.itch.io`],
   ['Pastebin', (u) => `https://pastebin.com/u/${u}`],
   ['CodePen', (u) => `https://codepen.io/${u}`],
+  ['Steam', (u) => `https://steamcommunity.com/id/${u}`],
+  ['SoundCloud', (u) => `https://soundcloud.com/${u}`],
+  ['Last.fm', (u) => `https://www.last.fm/user/${u}`],
+  ['Chess.com', (u) => `https://www.chess.com/member/${u}`],
+  ['LeetCode', (u) => `https://leetcode.com/${u}`],
+  ['Kaggle', (u) => `https://www.kaggle.com/${u}`],
+  ['Docker Hub', (u) => `https://hub.docker.com/u/${u}`],
+  ['Behance', (u) => `https://www.behance.net/${u}`],
+  ['Linktree', (u) => `https://linktr.ee/${u}`],
+  ['Buy Me a Coffee', (u) => `https://www.buymeacoffee.com/${u}`],
+  ['Telegram', (u) => `https://t.me/${u}`],
+  ['TryHackMe', (u) => `https://tryhackme.com/p/${u}`],
+  ['Bluesky', (u) => `https://bsky.app/profile/${u}.bsky.social`],
 ];
 
 export default {
