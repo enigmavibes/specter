@@ -2,6 +2,21 @@
 
 All notable changes are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-20
+
+### Added — new security domains
+- **Email security**: `email` — SPF, DMARC, DKIM (common selectors), MTA-STS and BIMI posture, with spoofing-risk grading.
+- **Network intel**: `ip` — GeoIP, ASN and network owner (ipwho.is, no key).
+- **Vulnerability intel**: `cve` — look up a CVE by ID or search by keyword via the NVD 2.0 API (no key), with CVSS and references.
+- **Cloud security**: `bucket` — enumerate S3 / GCS / Azure buckets for a name and flag publicly listable ones.
+- **Crypto & data**: `decode` — offline base64/hex/url/rot13 decode & encode, JWT decoding and hash identification.
+- **Credential hygiene**: `pwned` — check a password against HaveIBeenPwned using k-anonymity (only a SHA-1 prefix is sent; the password never leaves your machine).
+- **Web/session security**: `cookies` — audit Secure / HttpOnly / SameSite flags.
+
+### Changed
+- 30 native modules across OSINT, recon, web, email, cloud, vuln-intel, crypto and credentials.
+- `osint` sweep now includes the email-security audit.
+
 ## [0.3.0] - 2026-12-20
 
 ### Added
@@ -39,6 +54,7 @@ All notable changes are documented here, following [Keep a Changelog](https://ke
 - JSON and self-contained HTML reports via `--json` / `-o`.
 - Concurrency pool with optional requests-per-second rate limiting. Zero dependencies.
 
+[0.4.0]: https://github.com/enigmavibes/specter/releases/tag/v0.4.0
 [0.3.0]: https://github.com/enigmavibes/specter/releases/tag/v0.3.0
 [0.2.0]: https://github.com/enigmavibes/specter/releases/tag/v0.2.0
 [0.1.0]: https://github.com/enigmavibes/specter/releases/tag/v0.1.0

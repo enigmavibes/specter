@@ -55,7 +55,7 @@ specter (example.com,auth:1) ▸ dirs
 
 Built-ins: `use`/`unuse` (default target), `set`/`unset` (default flags like `rate`), `authorize`, `scope`, `doctor`, `status`, `commands`, `help`, `exit`. Tab-completion and command history included.
 
-## 24 modules
+## 30 modules
 
 | | Command | What it does |
 |---|---|---|
@@ -83,6 +83,13 @@ Built-ins: `use`/`unuse` (default target), `set`/`unset` (default flags like `ra
 | 🔑 | `secrets <url>` | Scan a page &amp; its JS for exposed keys/tokens |
 | 📁 | `git <url>` | Detect an exposed .git directory |
 | 🗝️ | `brute <url>` | Credential testing on a login form or HTTP Basic |
+| ✉️ | `email <domain>` | Email anti-spoofing audit (SPF, DMARC, DKIM, MTA-STS) |
+| 🍪 | `cookies <url>` | Cookie security flags (Secure, HttpOnly, SameSite) |
+| 🌍 | `ip <ip\|domain>` | GeoIP, ASN and network owner |
+| 🧨 | `cve <id\|keyword>` | CVE lookup &amp; search via NVD (no key) |
+| ☁️ | `bucket <keyword>` | Enumerate S3/GCS/Azure buckets, flag public ones |
+| 🧪 | `decode <value>` | Offline: base64/hex/url/rot13, JWT, hash-id (crypto toolkit) |
+| 🔓 | `pwned <password>` | Breach check via HIBP k-anonymity (password never sent) |
 
 ## External tools
 
