@@ -30,6 +30,7 @@ const OPTIONS = {
   selector: { type: 'string' },
   encode: { type: 'string' },
   hash: { type: 'boolean' },
+  type: { type: 'string' },
   resolver: { type: 'string' },
   ports: { type: 'string' },
   port: { type: 'string' },
@@ -181,9 +182,12 @@ export async function dispatch(argv, session = {}) {
     target: target || null, startedAt: started.toISOString(), finishedAt: finished.toISOString(),
     sections: result?.sections || [],
   };
-  if (o.json) { setQuiet(false); console.log(JSON.stringify(report, null, 2)); return; }
+  if (o.json) { setQuiet(false); console.log(JSON.stringify(report, null, 2)); return report; }
   if (o.out) writeReport(o.out, report);
+  return report;
 }
+
+export { writeReport };
 
 const num = (v) => (v == null ? undefined : +v);
 

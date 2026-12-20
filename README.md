@@ -53,9 +53,9 @@ specter (example.com) ▸ authorize example.com   # scope just this session
 specter (example.com,auth:1) ▸ dirs
 ```
 
-Built-ins: `use`/`unuse` (default target), `set`/`unset` (default flags like `rate`), `authorize`, `scope`, `doctor`, `status`, `commands`, `help`, `exit`. Tab-completion and command history included.
+Commands work bare or with a leading slash (`/osint example.com`), Claude-Code style. Built-ins: `use`/`unuse` (default target), `set`/`unset` (default flags), `authorize`, `report [file]` (save the last result), `scope`, `doctor`, `status`, `commands`, `help`, `exit`. Tab-completion and history included.
 
-## 30 modules
+## 34 modules
 
 | | Command | What it does |
 |---|---|---|
@@ -90,6 +90,10 @@ Built-ins: `use`/`unuse` (default target), `set`/`unset` (default flags like `ra
 | ☁️ | `bucket <keyword>` | Enumerate S3/GCS/Azure buckets, flag public ones |
 | 🧪 | `decode <value>` | Offline: base64/hex/url/rot13, JWT, hash-id (crypto toolkit) |
 | 🔓 | `pwned <password>` | Breach check via HIBP k-anonymity (password never sent) |
+| 🧭 | `links <target>` | OSINT launcher: curated links to specialised OSINT sites |
+| ☎️ | `phone <+number>` | Phone number country, format &amp; type (offline) + verify links |
+| 🔁 | `reverseip <ip\|domain>` | Other domains sharing the same IP |
+| 🪞 | `gravatar <email>` | Public Gravatar profile &amp; linked accounts for an email |
 
 ## External tools
 
