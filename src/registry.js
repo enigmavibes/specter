@@ -71,4 +71,12 @@ export const META = {
     needsTarget: true,
     submodules: ['dns', 'whois', 'ip', 'reverseip', 'shodan', 'certs', 'fingerprint', 'headers', 'cors', 'cookies', 'waf', 'email', 'takeover', 'robots', 'wayback', 'secrets', 'links'],
   },
+  org: {
+    name: 'org',
+    summary: 'Organization exposure sweep: leaked secrets, paths, cloud buckets & dorks',
+    usage: 'specter org <domain> -o report.html',
+    intrusive: false,
+    needsTarget: true,
+    submodules: ['dorks', 'robots', 'secrets', 'bucket'],
+  },
 };

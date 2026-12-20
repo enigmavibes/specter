@@ -62,6 +62,8 @@ export function helpText() {
 ${c.bold('USAGE')}  specter <command> <target> [options]   ${c.dim('· run `specter` with no command for the interactive shell')}
 
   ${c.bold('Meta')}
+    ${c.cyan('recon'.padEnd(12))} ${META.recon.summary}
+    ${c.cyan('org'.padEnd(12))} ${META.org.summary}
     ${c.cyan('osint'.padEnd(12))} ${META.osint.summary}
     ${c.cyan('scope'.padEnd(12))} Manage authorized targets (list|add|remove|clear|path)
     ${c.cyan('doctor'.padEnd(12))} Check which external tools (nmap, nuclei…) are installed
@@ -187,6 +189,7 @@ export async function dispatch(argv, session = {}) {
     tool: 'specter', version: pkg.version, command: `specter ${command} ${target || ''}`.trim(),
     target: target || null, startedAt: started.toISOString(), finishedAt: finished.toISOString(),
     sections: result?.sections || [],
+    ...(result?.graph ? { graph: result.graph } : {}),
   };
   if ((o.save || session.persist) && target && report.sections.length) {
     try { appendFindings(target, report.command, report.sections); if (!o.json) log.info(`Saved to workspace ${c.cyan(hostOf(target) || target)}`); } catch { /* ignore */ }

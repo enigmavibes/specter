@@ -64,3 +64,22 @@ test('surface module registered and intrusive', async () => {
   assert.equal(MODULES.surface.intrusive, true);
   assert.ok(Object.keys(MODULES).length >= 38);
 });
+
+test('HTML report renders a network map SVG from graph data', async () => {
+  const { renderHtmlReport } = await import('../src/core/report.js');
+  const html = renderHtmlReport({
+    tool: 'specter', version: '0.9.0', command: 'surface x', target: 'x', startedAt: 't', finishedAt: 't',
+    sections: [{ title: 'Attack surface', summary: 'ok' }],
+    graph: { domain: 'acme.test', hosts: [{ host: 'www.acme.test', ip: '1.2.3.4' }, { host: 'api.acme.test', ip: '1.2.3.4' }, { host: 'mail.acme.test', ip: '5.6.7.8' }] },
+  });
+  assert.match(html, /Network map/);
+  assert.match(html, /<svg/);
+  assert.match(html, /www\.acme\.test/);
+  assert.match(html, /5\.6\.7\.8/);
+});
+
+test('org meta aggregates passive exposure modules', async () => {
+  const { META, MODULES } = await import('../src/registry.js');
+  assert.ok(META.org && META.org.intrusive === false);
+  assert.ok(META.org.submodules.every((s) => MODULES[s]));
+});

@@ -46,8 +46,32 @@ function execSummary(r) {
        <span class="muted">· ${(r.sections || []).length} sections</span></p>${list}</section>`;
 }
 
+// Inline SVG "network map": domain (top) → unique IPs (left) → hosts (right).
+function renderGraph(graph) {
+  const hosts = (graph.hosts || []).filter((h) => h.ip).slice(0, 60);
+  if (!hosts.length) return '';
+  const ips = [...new Set(hosts.map((h) => h.ip))];
+  const W = 820, padTop = 70, rowH = 26;
+  const H = Math.max(ips.length, hosts.length) * rowH + padTop + 30;
+  const ipX = 150, hostX = W - 230;
+  const ipY = (i) => padTop + i * (H - padTop - 30) / Math.max(1, ips.length - 1 || 1) + (ips.length === 1 ? (H - padTop) / 2 - padTop / 2 : 0);
+  const hostY = (i) => padTop + i * (H - padTop - 30) / Math.max(1, hosts.length - 1 || 1) + (hosts.length === 1 ? (H - padTop) / 2 - padTop / 2 : 0);
+  const ipPos = Object.fromEntries(ips.map((ip, i) => [ip, ipY(i)]));
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Inter,system-ui,Arial" font-size="12">`;
+  svg += `<text x="${W / 2}" y="30" text-anchor="middle" fill="#c9a6ff" font-size="16" font-weight="700">${esc(graph.domain)}</text>`;
+  hosts.forEach((h, i) => { svg += `<line x1="${ipX}" y1="${ipPos[h.ip]}" x2="${hostX}" y2="${hostY(i)}" stroke="rgba(169,112,255,.3)" stroke-width="1"/>`; });
+  ips.forEach((ip, i) => {
+    svg += `<line x1="${W / 2}" y1="42" x2="${ipX}" y2="${ipY(i)}" stroke="rgba(255,255,255,.1)" stroke-width="1"/>`;
+    svg += `<circle cx="${ipX}" cy="${ipY(i)}" r="5" fill="#ff4ea1"/><text x="${ipX - 10}" y="${ipY(i) + 4}" text-anchor="end" fill="#e8e6f0">${esc(ip)}</text>`;
+  });
+  hosts.forEach((h, i) => { svg += `<circle cx="${hostX}" cy="${hostY(i)}" r="4" fill="#8a4bff"/><text x="${hostX + 10}" y="${hostY(i) + 4}" fill="#b9b2cc">${esc(h.host)}</text>`; });
+  svg += '</svg>';
+  return `<section class="card"><h2>Network map</h2><p class="muted">${ips.length} IPs · ${hosts.length} hosts${(graph.hosts || []).length > 60 ? ' (showing 60)' : ''}</p>${svg}</section>`;
+}
+
 export function renderHtmlReport(r) {
-  const sections = execSummary(r) + '\n' + (r.sections || []).map(renderSection).join('\n');
+  const graph = r.graph ? renderGraph(r.graph) : '';
+  const sections = execSummary(r) + '\n' + graph + '\n' + (r.sections || []).map(renderSection).join('\n');
   const dur = r.finishedAt && r.startedAt ? ((new Date(r.finishedAt) - new Date(r.startedAt)) / 1000).toFixed(1) + 's' : '';
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
