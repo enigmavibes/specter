@@ -2,6 +2,15 @@
 
 All notable changes are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.9.0] - 2026-12-20
+
+### Added
+- **Network map** in HTML reports — `surface` (and any run producing graph data) now renders an inline SVG map linking the domain, its IPs and hosts.
+- **`org <domain>`** — organization exposure sweep: dorks + robots + exposed secrets + cloud buckets, compiled into one report.
+
+### Changed
+- 38 modules plus the `recon`, `org` and `surface` sweeps.
+
 ## [0.8.0] - 2026-12-20
 
 ### Added
@@ -99,6 +108,7 @@ All notable changes are documented here, following [Keep a Changelog](https://ke
 - JSON and self-contained HTML reports via `--json` / `-o`.
 - Concurrency pool with optional requests-per-second rate limiting. Zero dependencies.
 
+[0.9.0]: https://github.com/enigmavibes/specter/releases/tag/v0.9.0
 [0.8.0]: https://github.com/enigmavibes/specter/releases/tag/v0.8.0
 [0.7.0]: https://github.com/enigmavibes/specter/releases/tag/v0.7.0
 [0.6.0]: https://github.com/enigmavibes/specter/releases/tag/v0.6.0

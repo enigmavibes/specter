@@ -85,10 +85,13 @@ export default {
     log.plain('');
     log.ok(`Surface: ${subs.size} candidates · ${live.length} resolving · ${webCount} live web · ${ips.size} unique IPs`);
 
-    return { sections: [{
-      title: `Attack surface — ${domain}`,
-      summary: `${live.length} hosts resolve, ${webCount} serve web, across ${ips.size} IPs`,
-      rows, columns: ['subdomain', 'ip', 'web', 'title', 'server', 'tech'],
-    }] };
+    return {
+      sections: [{
+        title: `Attack surface — ${domain}`,
+        summary: `${live.length} hosts resolve, ${webCount} serve web, across ${ips.size} IPs`,
+        rows, columns: ['subdomain', 'ip', 'web', 'title', 'server', 'tech'],
+      }],
+      graph: { domain, hosts: rows.filter((r) => r.ip).map((r) => ({ host: r.subdomain, ip: r.ip })) },
+    };
   },
 };

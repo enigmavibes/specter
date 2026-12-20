@@ -55,7 +55,7 @@ specter (example.com,auth:1) ▸ dirs
 
 Commands work bare or with a leading slash (`/osint example.com`), Claude-Code style. Built-ins: `use`/`unuse` (default target), `set`/`unset` (default flags), `authorize`, `report [file]` (save the last result), `scope`, `doctor`, `status`, `commands`, `help`, `exit`. Tab-completion and history included.
 
-## 38 modules + `recon` &amp; `surface`
+## 38 modules + `recon` · `surface` · `org`
 
 | | Command | What it does |
 |---|---|---|
@@ -160,7 +160,7 @@ specter headers https://site.com -o out.sarif # SARIF for CI / code-scanning
 specter headers https://site.com --json    # JSON to stdout, for piping
 ```
 
-Reports open with an **executive summary** (high/medium/low counts + notable findings). Add `--save` to any command to append its findings to a persistent **workspace** per target, then export the whole engagement at once:
+Reports open with an **executive summary** (high/medium/low counts + notable findings), and `surface`/`recon` add a **network map** (domain ↔ IP ↔ hosts). Add `--save` to any command to append its findings to a persistent **workspace** per target, then export the whole engagement at once:
 
 ```bash
 specter recon target.com --save
