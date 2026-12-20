@@ -36,28 +36,63 @@ npx @enigmavibes/specter osint example.com
 
 # or install globally for the `specter` command
 npm install -g @enigmavibes/specter
-specter --help
+specter            # launches the interactive shell
 ```
 
 Needs **Node.js 18+**. Works the same on Linux, macOS and Windows.
 
-## What it does
+## Interactive shell
+
+Run `specter` with no command and you get a custom interactive shell (think `msfconsole`, but friendlier):
+
+```
+specter ▸ use example.com
+specter (example.com) ▸ osint
+specter (example.com) ▸ headers
+specter (example.com) ▸ authorize example.com   # scope just this session
+specter (example.com,auth:1) ▸ dirs
+```
+
+Built-ins: `use`/`unuse` (default target), `set`/`unset` (default flags like `rate`), `authorize`, `scope`, `doctor`, `status`, `commands`, `help`, `exit`. Tab-completion and command history included.
+
+## 21 modules
 
 | | Command | What it does |
 |---|---|---|
-| 🛰️ | `osint <domain>` | Passive sweep: DNS + WHOIS + certificates + fingerprint |
+| 🛰️ | `osint <domain>` | Passive sweep: DNS + WHOIS + certs + fingerprint + headers |
 | 🌐 | `dns <domain>` | A / AAAA / MX / NS / TXT / SOA / CAA + reverse DNS |
 | 📜 | `whois <domain\|ip>` | Registration data via IANA referral |
 | 🔏 | `certs <domain>` | Subdomains from Certificate Transparency (crt.sh) |
 | 🖐️ | `fingerprint <url>` | Status, title, headers and detected tech stack |
 | 📧 | `emails <url>` | Harvest e-mails from a page (incl. obfuscated) |
 | 👤 | `user <name>` | Find a username across 16 public platforms |
+| 🕰️ | `wayback <domain>` | Historical URLs from the Wayback Machine |
+| 🛰️ | `shodan <ip\|domain>` | Open ports, CVEs &amp; hostnames via Shodan InternetDB (no key) |
+| 🔎 | `dorks <domain>` | Generate Google/Bing OSINT dork URLs (offline) |
 | 🔌 | `ports <host>` | TCP connect scan (top ports or a custom range) |
 | 🧭 | `subs <domain>` | Brute-force subdomains via DNS |
-| 📂 | `dirs <url>` | Content discovery (paths &amp; files) with soft-404 filtering |
+| 📂 | `dirs <url>` | Content discovery with soft-404 filtering |
+| 🕷️ | `spider <url>` | Crawl same-origin links to map a site |
+| 🧱 | `vhost <url>` | Virtual host discovery via the Host header |
 | 🛡️ | `headers <url>` | Grade a site's HTTP security headers |
-| 🔐 | `tls <host>` | Inspect the certificate, protocol and expiry |
-| 🔑 | `brute <url>` | Credential testing on a login form or HTTP Basic |
+| 🔐 | `tls <host>` | Inspect certificate, protocol and expiry |
+| 🔀 | `cors <url>` | Detect permissive / reflected CORS |
+| 🧯 | `waf <url>` | Detect a WAF / CDN in front of a site |
+| 👻 | `takeover <host>` | Dangling-CNAME / subdomain-takeover check |
+| 🔑 | `secrets <url>` | Scan a page &amp; its JS for exposed keys/tokens |
+| 🗝️ | `brute <url>` | Credential testing on a login form or HTTP Basic |
+
+## External tools
+
+specter also drives the tools you already have installed — nmap, nuclei, httpx, subfinder, ffuf, gobuster, and more:
+
+```bash
+specter doctor              # see what's installed and what's missing
+specter install nmap        # install via your package manager (apt/brew/winget/go…)
+specter nmap -sV example.com   # passthrough — scope-gated like native modules
+```
+
+specter ships none of these binaries; it detects and integrates whatever is on your `PATH`.
 
 ## Quickstart
 
