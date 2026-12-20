@@ -83,3 +83,24 @@ test('org meta aggregates passive exposure modules', async () => {
   assert.ok(META.org && META.org.intrusive === false);
   assert.ok(META.org.submodules.every((s) => MODULES[s]));
 });
+
+test('i18n returns localized descriptions and detects language', async () => {
+  const i = await import('../src/core/i18n.js');
+  i.setLang('fr');
+  assert.match(i.describe('surface', 'x'), /surface d'attaque/i);
+  i.setLang('en');
+  assert.equal(i.describe('nope-unknown', 'fallback'), 'fallback');
+});
+
+test('ai context builder compacts sections', async () => {
+  const { sectionsToContext } = await import('../src/core/ai.js');
+  const ctx = sectionsToContext([{ title: 'Ports', severity: 'high', summary: '2 open', rows: [{ port: 22 }, { port: 80 }] }]);
+  assert.match(ctx, /## Ports \[high\]/);
+  assert.match(ctx, /2 open/);
+});
+
+test('v1.0 modules registered (typo, ai) and count', async () => {
+  const { MODULES } = await import('../src/registry.js');
+  assert.ok(MODULES.typo && MODULES.ai);
+  assert.ok(Object.keys(MODULES).length >= 40);
+});

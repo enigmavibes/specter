@@ -23,6 +23,8 @@ const OPTIONS = {
   'dry-run': { type: 'boolean' },
   yes: { type: 'boolean' },
   save: { type: 'boolean' },
+  model: { type: 'string' },
+  'fail-on': { type: 'string' },
   concurrency: { type: 'string' },
   rate: { type: 'string' },
   timeout: { type: 'string' },
@@ -164,6 +166,7 @@ export async function dispatch(argv, session = {}) {
     rate: num(o.rate ?? session.flags?.rate),
     timeout: num(o.timeout ?? session.flags?.timeout),
     port: num(o.port), depth: num(o.depth), jitter: num(o.jitter),
+    question: rest.slice(1).join(' ') || undefined,
   };
 
   if (o.json) setQuiet(true);
@@ -193,6 +196,14 @@ export async function dispatch(argv, session = {}) {
   };
   if ((o.save || session.persist) && target && report.sections.length) {
     try { appendFindings(target, report.command, report.sections); if (!o.json) log.info(`Saved to workspace ${c.cyan(hostOf(target) || target)}`); } catch { /* ignore */ }
+  }
+
+  // CI gate: exit non-zero if a finding meets/exceeds the given severity.
+  if (o['fail-on']) {
+    const order = { low: 1, medium: 2, high: 3 };
+    const threshold = order[String(o['fail-on']).toLowerCase()] || 3;
+    const worst = Math.max(0, ...report.sections.map((s) => order[s.severity] || 0));
+    if (worst >= threshold) { if (!o.json) log.err(`fail-on ${o['fail-on']}: a ${Object.keys(order).find((k) => order[k] === worst)} finding was reported.`); if (!session.interactive) process.exitCode = 2; }
   }
 
   if (o.json) { setQuiet(false); console.log(JSON.stringify(report, null, 2)); return report; }

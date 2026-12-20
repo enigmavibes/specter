@@ -9,9 +9,25 @@ import { dispatch, pkg, writeReport } from './cli.js';
 import { MODULES, META } from './registry.js';
 import { TOOLS } from './core/tools.js';
 import { hostOf, loadScope } from './core/scope.js';
+import { describe, getLang, setLang } from './core/i18n.js';
+import { callAI, sectionsToContext, AI_URL } from './core/ai.js';
+
+// English fallback descriptions for commands that aren't plain modules.
+const EXTRA_EN = {
+  scope: 'Manage authorized targets', doctor: 'Check installed external tools', install: 'Install an external tool',
+  workspace: 'Persistent per-target findings', ai: 'Summarize findings with a local AI (Ollama)',
+  use: 'Set a default target', unuse: 'Clear the default target', set: 'Set a default flag', unset: 'Remove a default flag',
+  authorize: 'Authorize a target for this session', report: 'Save session findings to a report', status: 'Show session state',
+  commands: 'List all commands', help: 'Show help', clear: 'Clear the screen', exit: 'Quit', quit: 'Quit', banner: 'Show the banner', lang: 'Switch language (fr/en)',
+};
+function descOf(cmd) {
+  const k = cmd.replace(/^\//, '');
+  const en = MODULES[k]?.summary || META[k]?.summary || EXTRA_EN[k] || '';
+  return describe(k, en);
+}
 
 const HISTFILE = join(process.env.SPECTER_HOME || join(homedir(), '.specter'), 'history');
-const BUILTINS = ['help', 'exit', 'quit', 'clear', 'use', 'unuse', 'set', 'unset', 'authorize', 'status', 'banner', 'report', 'commands'];
+const BUILTINS = ['help', 'exit', 'quit', 'clear', 'use', 'unuse', 'set', 'unset', 'authorize', 'status', 'banner', 'report', 'commands', 'lang'];
 const BASE = [...Object.keys(MODULES), ...Object.keys(META), 'scope', 'doctor', 'install', 'workspace', ...TOOLS.map((t) => t.key), ...BUILTINS];
 // Claude-Code-style: commands work bare or with a leading slash.
 const COMMANDS = [...BASE, ...BASE.map((c) => '/' + c)];
@@ -93,14 +109,24 @@ export function startRepl() {
   let history = [];
   try { history = readFileSync(HISTFILE, 'utf8').split('\n').filter(Boolean).reverse().slice(0, 500); } catch { /* none */ }
 
-  const rl = readline.createInterface({
-    input: process.stdin, output: process.stdout, history, historySize: 500,
-    completer: (line) => {
+  let rl;
+  const completer = (line) => {
       const parts = line.split(/\s+/);
-      if (parts.length <= 1) { const hits = COMMANDS.filter((c) => c.startsWith(line)); return [hits.length ? hits : COMMANDS, line]; }
-      return [[], line];
-    },
-  });
+      if (parts.length > 1) return [[], line];
+      const hits = COMMANDS.filter((x) => x.startsWith(line));
+      if (hits.length > 1 && line.length) {
+        // Claude-Code-style palette: command + localized description
+        process.stdout.write('\n');
+        for (const h of hits.filter((x) => !x.startsWith('/')).slice(0, 30)) {
+          process.stdout.write(`  ${c.cyan(h.padEnd(14))} ${c.dim(descOf(h))}\n`);
+        }
+        if (rl) rl.prompt(true);
+        return [[], line];
+      }
+      if (hits.length === 1) return [hits, line];
+      return [COMMANDS, line];
+  };
+  rl = readline.createInterface({ input: process.stdin, output: process.stdout, history, historySize: 500, completer });
   rl.setPrompt(prompt(session));
   rl.prompt();
 
@@ -126,6 +152,15 @@ export function startRepl() {
       }
       else if (cmd === 'set') { if (args[0] && args[1] != null) { session.flags[args[0]] = args[1]; log.ok(`${args[0]} = ${args[1]}`); } else log.warn('usage: set <key> <value>'); }
       else if (cmd === 'unset') { delete session.flags[args[0]]; log.ok(`unset ${args[0]}`); }
+      else if (cmd === 'lang') { if (args[0] === 'fr' || args[0] === 'en') { setLang(args[0]); log.ok(`language: ${args[0]}`); } else log.warn(`usage: lang <fr|en> (current: ${getLang()})`); }
+      else if (cmd === 'ai' || cmd === 'ask') {
+        if (!session.investigation.length) { log.warn('no findings yet — run some commands first'); }
+        else {
+          log.step(`AI analysis ${c.dim('(' + AI_URL + ')')}`); log.status('thinking with local model…');
+          try { const a = await callAI(sectionsToContext(session.investigation), args.join(' '), { model: session.flags.model }); log.clearStatus(); log.plain('\n' + a + '\n'); }
+          catch (e) { log.clearStatus(); log.err(e.message); }
+        }
+      }
       else if (cmd === 'report' || cmd === 'export') {
         if (!session.investigation.length) log.warn('no results yet — run a command first');
         else writeReport(args[0] || defaultReportName(session), buildInvestigation(session));
