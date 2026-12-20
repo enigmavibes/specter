@@ -58,7 +58,7 @@ export function request(url, { method = 'GET', headers = {}, body = null, timeou
           else if (enc === 'deflate') raw = zlib.inflateSync(raw);
           else if (enc === 'br') raw = zlib.brotliDecompressSync(raw);
         } catch { /* keep raw */ }
-        resolve({ status, headers: res.headers, body: raw.toString('utf8'), bytes: size, truncated: aborted, url: u.toString() });
+        resolve({ status, headers: res.headers, body: raw.toString('utf8'), bodyBuffer: raw, bytes: size, truncated: aborted, url: u.toString() });
       }
     });
 

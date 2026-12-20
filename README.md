@@ -55,7 +55,7 @@ specter (example.com,auth:1) ▸ dirs
 
 Commands work bare or with a leading slash (`/osint example.com`), Claude-Code style. Built-ins: `use`/`unuse` (default target), `set`/`unset` (default flags), `authorize`, `report [file]` (save the last result), `scope`, `doctor`, `status`, `commands`, `help`, `exit`. Tab-completion and history included.
 
-## 34 modules + `recon` sweep
+## 37 modules + `recon` sweep
 
 | | Command | What it does |
 |---|---|---|
@@ -94,6 +94,9 @@ Commands work bare or with a leading slash (`/osint example.com`), Claude-Code s
 | ☎️ | `phone <+number>` | Phone number country, format &amp; type (offline) + verify links |
 | 🔁 | `reverseip <ip\|domain>` | Other domains sharing the same IP |
 | 🪞 | `gravatar <email>` | Public Gravatar profile &amp; linked accounts for an email |
+| 🐙 | `github <user\|org>` | Public GitHub profile, orgs &amp; top repositories |
+| 🎯 | `favicon <url>` | Shodan favicon hash to pivot to other hosts |
+| 🛰️ | `asn <AS\|ip\|domain>` | ASN owner &amp; announced IP prefixes (attack surface) |
 
 ## External tools
 
@@ -150,9 +153,17 @@ specter scope remove target.com
 Any command can write a report with `-o`:
 
 ```bash
-specter osint target.com -o report.html   # self-contained HTML
-specter dirs https://target.com -o out.json
-specter headers https://site.com --json   # JSON to stdout, for piping
+specter recon target.com -o report.html   # full investigation → one HTML report
+specter dirs https://target.com -o out.md  # Markdown report
+specter headers https://site.com --json    # JSON to stdout, for piping
+```
+
+Reports open with an **executive summary** (high/medium/low counts + notable findings). Add `--save` to any command to append its findings to a persistent **workspace** per target, then export the whole engagement at once:
+
+```bash
+specter recon target.com --save
+specter dirs https://target.com --save
+specter workspace report target.com engagement.html
 ```
 
 ## Common options
