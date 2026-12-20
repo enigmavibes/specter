@@ -165,3 +165,40 @@ test('v0.5 OSINT-reach modules are registered', async () => {
   for (const k of ['links', 'phone', 'reverseip', 'gravatar']) assert.ok(MODULES[k], `${k} registered`);
   assert.ok(Object.keys(MODULES).length >= 34);
 });
+
+test('brute handles CSRF token + session cookie and detects valid creds', async () => {
+  const http = await import('node:http');
+  const brute = (await import('../src/modules/brute.js')).default;
+  const SID = 'sess-' + Math.random().toString(36).slice(2);
+  const server = http.createServer((req, res) => {
+    if (req.method === 'GET') {
+      res.writeHead(200, { 'set-cookie': 'sid=' + SID + '; Path=/', 'content-type': 'text/html' });
+      res.end(`<form method=post><input type=hidden name=csrf_token value="TKN-${SID}"><input name=username><input name=password></form>`);
+      return;
+    }
+    let b = ''; req.on('data', (d) => (b += d)); req.on('end', () => {
+      const p = new URLSearchParams(b);
+      if (p.get('csrf_token') !== 'TKN-' + SID || !(req.headers.cookie || '').includes('sid=' + SID)) { res.writeHead(403); res.end('bad csrf'); return; }
+      if (p.get('username') === 'admin' && p.get('password') === 'letmein') { res.writeHead(302, { location: '/home' }); res.end(); }
+      else { res.writeHead(200); res.end('Invalid credentials'); }
+    });
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const quiet = new Proxy({}, { get: () => () => {} });
+  const col = new Proxy({}, { get: () => (s) => String(s) });
+  try {
+    const { port } = server.address();
+    const r = await brute.run({ target: `http://127.0.0.1:${port}/login`, opts: { users: 'admin', passwords: null, fail: 'Invalid', timeout: 2000, concurrency: 4 }, log: quiet, c: col });
+    const hits = r.sections[0].rows;
+    assert.equal(hits.length, 1, 'exactly one valid credential');
+    assert.equal(hits[0].password, 'letmein');
+  } finally { server.close(); }
+});
+
+test('recon meta aggregates many passive modules', async () => {
+  const { META, MODULES } = await import('../src/registry.js');
+  assert.ok(META.recon, 'recon registered');
+  assert.ok(META.recon.submodules.length >= 12);
+  assert.ok(META.recon.submodules.every((s) => MODULES[s]), 'all recon submodules exist');
+  assert.equal(META.recon.intrusive, false);
+});

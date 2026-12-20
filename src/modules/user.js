@@ -33,6 +33,14 @@ const SITES = [
   ['Telegram', (u) => `https://t.me/${u}`],
   ['TryHackMe', (u) => `https://tryhackme.com/p/${u}`],
   ['Bluesky', (u) => `https://bsky.app/profile/${u}.bsky.social`],
+  ['Twitch', (u) => `https://www.twitch.tv/${u}`],
+  ['Vimeo', (u) => `https://vimeo.com/${u}`],
+  ['Patreon', (u) => `https://www.patreon.com/${u}`],
+  ['Flickr', (u) => `https://www.flickr.com/people/${u}`],
+  ['Bitbucket', (u) => `https://bitbucket.org/${u}/`],
+  ['Wattpad', (u) => `https://www.wattpad.com/user/${u}`],
+  ['Gitea', (u) => `https://gitea.com/${u}`],
+  ['HackerNews', (u) => `https://news.ycombinator.com/user?id=${u}`],
 ];
 
 export default {

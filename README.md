@@ -55,7 +55,7 @@ specter (example.com,auth:1) ▸ dirs
 
 Commands work bare or with a leading slash (`/osint example.com`), Claude-Code style. Built-ins: `use`/`unuse` (default target), `set`/`unset` (default flags), `authorize`, `report [file]` (save the last result), `scope`, `doctor`, `status`, `commands`, `help`, `exit`. Tab-completion and history included.
 
-## 34 modules
+## 34 modules + `recon` sweep
 
 | | Command | What it does |
 |---|---|---|
@@ -82,7 +82,7 @@ Commands work bare or with a leading slash (`/osint example.com`), Claude-Code s
 | 👻 | `takeover <host>` | Dangling-CNAME / subdomain-takeover check |
 | 🔑 | `secrets <url>` | Scan a page &amp; its JS for exposed keys/tokens |
 | 📁 | `git <url>` | Detect an exposed .git directory |
-| 🗝️ | `brute <url>` | Credential testing on a login form or HTTP Basic |
+| 🗝️ | `brute <url>` | Dictionary attack — form/JSON/Basic, auto CSRF &amp; session handling |
 | ✉️ | `email <domain>` | Email anti-spoofing audit (SPF, DMARC, DKIM, MTA-STS) |
 | 🍪 | `cookies <url>` | Cookie security flags (Secure, HttpOnly, SameSite) |
 | 🌍 | `ip <ip\|domain>` | GeoIP, ASN and network owner |

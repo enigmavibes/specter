@@ -49,14 +49,22 @@ export const GROUPS = [
   ['Crypto & credentials', ['decode', 'pwned', 'brute']],
 ];
 
-// Meta command: a passive OSINT + web + email-security sweep.
+// Meta commands: passive sweeps that aggregate many modules into one report.
 export const META = {
   osint: {
     name: 'osint',
-    summary: 'Passive sweep: dns + whois + certs + fingerprint + headers + email in one go',
+    summary: 'Passive sweep: dns + whois + certs + fingerprint + headers + email',
     usage: 'specter osint <domain>',
     intrusive: false,
     needsTarget: true,
     submodules: ['dns', 'whois', 'certs', 'fingerprint', 'headers', 'email'],
+  },
+  recon: {
+    name: 'recon',
+    summary: 'Full passive investigation: 15+ OSINT/web/intel modules, one report',
+    usage: 'specter recon <domain> -o report.html',
+    intrusive: false,
+    needsTarget: true,
+    submodules: ['dns', 'whois', 'ip', 'reverseip', 'shodan', 'certs', 'fingerprint', 'headers', 'cors', 'cookies', 'waf', 'email', 'takeover', 'robots', 'wayback', 'secrets', 'links'],
   },
 };
