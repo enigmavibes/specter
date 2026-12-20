@@ -112,3 +112,28 @@ test('git module detects an exposed .git over a local server', async () => {
     assert.ok(r.sections[0].rows.some((x) => /secret\.git/.test(x.note)));
   } finally { server.close(); }
 });
+
+test('decode module handles base64, jwt and hash-id offline', async () => {
+  const decode = (await import('../src/modules/decode.js')).default;
+  const quiet = new Proxy({}, { get: () => () => {} });
+  const col = new Proxy({}, { get: () => (s) => String(s) });
+  const run = (target, opts = {}) => decode.run({ target, opts, log: quiet, c: col });
+
+  const b64 = await run('aGVsbG8gd29ybGQ=');
+  assert.equal(b64.sections[0].kv.base64, 'hello world');
+
+  const enc = await run('hello', { encode: 'base64' });
+  assert.equal(enc.sections[0].kv.output, 'aGVsbG8=');
+
+  const jwt = await run('eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig');
+  assert.ok(jwt.sections[0].kv.payload.includes('"sub"'));
+
+  const h = await run('5f4dcc3b5aa765d61d8327deb882cf99', { hash: true });
+  assert.match(h.sections[0].kv['likely type'], /MD5/);
+});
+
+test('v0.4 domains are all registered', async () => {
+  const { MODULES } = await import('../src/registry.js');
+  for (const k of ['email', 'ip', 'cve', 'decode', 'pwned', 'cookies', 'bucket', 'git', 'robots']) assert.ok(MODULES[k], `${k} registered`);
+  assert.ok(Object.keys(MODULES).length >= 30);
+});

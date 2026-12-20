@@ -1,6 +1,6 @@
 {
   "name": "@enigmavibes/specter",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "A cross-platform CLI toolkit for authorized pentesting, OSINT and defensive security. Recon, content & subdomain discovery, credential testing, security audits. Zero dependencies, scope-gated by design.",
   "type": "module",
   "bin": {
@@ -40,7 +40,15 @@
     "subdomain-takeover",
     "shodan",
     "waf-detection",
-    "cors"
+    "cors",
+    "email-security",
+    "spf",
+    "dmarc",
+    "cve",
+    "geoip",
+    "cloud-security",
+    "jwt",
+    "haveibeenpwned"
   ],
   "author": {
     "name": "enigma",
